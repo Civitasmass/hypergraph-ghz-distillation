@@ -1,0 +1,780 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.85in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,url}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Simultaneous subspace intersection ranks on affine Hermitian positive semidefinite slices, iterated Dilworth truncation, and exposed-face completion},
+  pdfauthor={Jing Qian}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newtheorem{example}[lemma]{Example}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\iu}{\mathrm{i}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cX}{\mathcal{X}}
+
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\textfraction}{.12}
+\setlength{\bibsep}{3pt plus 1pt}
+\raggedbottom
+
+\title{\LARGE Simultaneous subspace intersection ranks on affine Hermitian\\
+positive semidefinite slices, iterated Dilworth truncation,\\
+and exposed-face completion}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. 2020 Mathematics Subject Classification: Primary 15B48, 05B35; Secondary 15A03, 05C50, 52B40.}\\
+\normalsize Independent Researcher}
+\date{December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $(E_i)_{i\in I_0}$ be a finite family of subspaces of $\CC^m$, let $0\le r\le m$ be an integer, and let $\cA=\Sigma_0+\cL$ be an affine space of $m\times m$ Hermitian matrices whose direction $\cL$ contains every Hermitian operator supported on each $E_i$. Whenever $\cA$ contains a positive semidefinite matrix $\Sigma$ of rank $m-r$ whose kernel frame $B\in\CC^{m\times r}$ satisfies the transversality condition $\rank(B^*|_{E_i})=\min(r,\dim E_i)$ for all $i\in I_0$, we prove that on a relatively open dense subset of this feasible locus, the simultaneous intersection ranks $\dim\sum_{i\in I}(E_i\cap\im\Sigma)$ attain the $r$-fold Dilworth truncation $D_r f(I)=\min_{\pi\vdash I}\sum_{J\in\pi}(\dim\sum_{i\in J}E_i-r)_+$ for every $I\subseteq I_0$. The proof lifts all admissible tangents by Schur complements, establishes a Hermitian relation identity $\sum_{i\in I}a_iz_i^*=0$ (sesquilinear in the relation and the annihilator) via real-linear trace pairing, and merges inclusion-minimal dependent blocks until saturation yields a direct sum. The same argument holds verbatim over $\RR$ on real symmetric affine slices.
+
+For coordinate cliques of a simple graph $G$ on $m$ vertices, we give a self-contained polynomial-identity adaptation of the corrected Lov\'asz--Saks--Schrijver connectivity threshold---every induced subgraph of size greater than $m-r$ is connected when $m-r>0$---yielding integral general-position Gram witnesses that simultaneously attain all partition ranks, together with a separate self-seed argument for density of Gaussian-rational factors on the complex general-position good locus under the connectivity hypothesis (and an explicit $K_3\sqcup K_1$ analysis when connectivity fails). We also give explicit proofs of polymatroid preservation with loop handling and the iteration identity $D_1D_r=D_{r+1}$, deduce a multihypergraph star-check formula, exhibit an explicit binary Fano obstruction to real subspace realization of general truncated polymatroids, and show via a stress-certificate argument that for $r<m$ the exposed positive semidefinite face $\{BHB^*:H\succeq 0\}$ of a general-position witness projects injectively onto diagonal and graph-edge entries, giving unique positive semidefinite completion even on nonchordal graphs such as $C_4$.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction and main results}\label{sec:intro}
+% ============================================================================
+
+Intersecting a finite arrangement of subspaces $(E_i)_{i\in I_0}$ of $\CC^m$ (or $\RR^m$) with a generic subspace $V$ of codimension $r$ yields a classical polymatroidal rank function. For real or complex subspace arrangements, the generic codimension-$r$ formula is the Lov\'asz truncation theorem \cite{Lovasz1977}, in the formulation of \cite[Theorem~2.10]{AntoliniDewarTanigawa2025}: for a generic $V\in\operatorname{Gr}(m-r,m)$,
+\[
+  \dim\sum_{i\in I}(E_i\cap V)
+  = \min_{\pi\vdash I}\sum_{J\in\pi}\!\left(\dim\sum_{i\in J} E_i - r\right)_+
+  \qquad\text{for all } I\subseteq I_0,
+\]
+where $(x)_+=\max(x,0)$ and $\pi\vdash I$ ranges over partitions of $I$ into nonempty blocks (first removing indices with $\dim E_i<r$, which contribute zero generically and can be split off as free singleton blocks; for an application of truncation to subspace-arrangement ideals see \cite{ConcaTsakiris2022}). When $V=\im\Sigma$ is the range of a positive semidefinite (PSD) matrix $\Sigma$ constrained to lie in a sparse subspace or an affine slice of Hermitian matrices, however, $V$ need not be a generic point of the Grassmannian: zero patterns, fixed off-diagonal blocks, or graph-orthogonality constraints drastically restrict the available subspaces.
+
+A concrete motivation arises from distributed linear check matrices over hypergraph stars. Given a finite multihypergraph on a vertex set $V$ with $m$ edge copies, one seeks a rank-$(m-r)$ PSD matrix $\Sigma=C^*C$ whose off-diagonal entries vanish whenever two edge copies are disjoint, so that each quadratic form $x^*\Sigma x=\|Cx\|^2$ decomposes into local terms supported on vertex stars $S_v=\{e:v\in e\}$, while the local linear checks $E_{S_v}\cap\im\Sigma$ generate as many independent global relations as possible. Because each star $S_v$ is a clique in the line graph of intersecting edge copies, all Hermitian perturbations supported on each star coordinate subspace $E_{S_v}$ are permitted, whereas nonadjacent edge pairs remain constrained to zero. The companion paper~\cite{QianGHZ2026} uses the real graph case, with a separate proof in its appendix, to distill Greenberger--Horne--Zeilinger states on hypergraph networks.
+
+The purpose of this paper is to isolate and resolve the underlying linear-algebraic, combinatorial, and PSD-completion structure in complete generality. A sufficient condition enabling generic subspace intersection ranks on an affine Hermitian slice, given feasibility at rank $m-r$ with local transversality, is that the slice's direction space contain all Hermitian operators supported on each individual subspace $E_i$.
+
+\paragraph{Conventions and notation.}
+Throughout, $m\ge 0$ and $0\le r\le m$ are integers, with $d=m-r$. All subspaces of $\CC^m$ carry the standard Hermitian inner product $\langle u,v\rangle=u^*v$ (and $\RR^m$ carries the standard Euclidean inner product $u^Tv$), and $\dim$ denotes dimension over the indicated ground field ($\CC$ by default, $\RR$ in real statements, with $\dim_{\RR}$ used where real and complex dimensions appear together). Let $\HH_m$ be the real vector space of $m\times m$ complex Hermitian matrices, equipped with the real Frobenius inner product $\langle A,B\rangle_{\RR}=\operatorname{Re}\tr(A^*B)$ (which equals $\tr(AB)$ on $\HH_m$), and let $\Sym_m(\RR)$ be the space of real symmetric $m\times m$ matrices with $\langle A,B\rangle_F=\tr(A^TB)$. Write $\Sigma\succeq 0$ (resp.\ $\Sigma\succ 0$) to mean that $\Sigma\in\HH_m$ is positive semidefinite (resp.\ positive definite), and let $\HH_m^+$ denote the PSD cone. For a subspace $E\subseteq\CC^m$ with orthogonal projection $P_E\in\HH_m$, we say that $D\in\HH_m$ is \emph{supported on $E$} if $\im D\subseteq E$ (equivalently, $D|_{E^\perp}=0$, or $P_E D P_E = D$). For a finite index set $I_0$ and a function $f:2^{I_0}\to\ZZ_{\ge 0}$ with $f(\varnothing)=0$, define its \emph{$r$-fold Dilworth truncation} by
+\begin{equation}\label{eq:Dr-def}
+  D_r f(I) := \min_{\pi\vdash I}\sum_{J\in\pi}\bigl(f(J)-r\bigr)_+ \qquad (I\subseteq I_0),
+\end{equation}
+where $\pi\vdash I$ runs over all partitions of $I$ into nonempty blocks and the empty partition of $\varnothing$ has cost $0$. When $(E_i)_{i\in I_0}$ is an indexed family of subspaces (repetitions allowed), we write $E(J):=\sum_{i\in J}E_i$ and $f(J):=\dim E(J)$ (with $f(\varnothing)=0$), reserving $E_S$ for a coordinate subspace indexed by $S\subseteq\{1,\dots,m\}$. For a matrix $M$ and index sets $R,C$, $M_{R,:}$, $M_{:,C}$, and $M[R,C]$ denote row, column, and submatrix restrictions, respectively.
+
+\clearpage
+Our first main theorem establishes simultaneous realization of $D_r f$ on a relatively open dense locus of any feasible affine Hermitian slice satisfying the local support hypothesis of Theorem~\ref{thm:affine}.
+
+\begin{theorem}[Affine Hermitian simultaneous star-check rank theorem]\label{thm:affine}
+Let $(E_i)_{i\in I_0}$ be a finite indexed family of complex subspaces of $\CC^m$, let $0\le r\le m$ be an integer, and let $\cA=\Sigma_0+\cL\subseteq\HH_m$ be an affine subspace of Hermitian matrices whose direction space $\cL\subseteq\HH_m$ contains every Hermitian matrix supported on $E_i$, for each $i\in I_0$. Let $\cF_{\mathrm{feas}}\subseteq\cA$ denote the feasible rank-and-transversality locus of matrices $\Sigma\in\cA$ such that $\Sigma\succeq 0$, $\rank\Sigma=m-r$, and for a (equivalently, every) full-column-rank kernel frame $B\in\CC^{m\times r}$ with $\ker\Sigma=\im B$,
+\begin{equation}\label{eq:transversality}
+  \rank(B^*|_{E_i}) = \min(r,\dim E_i) \qquad\text{for all } i\in I_0.
+\end{equation}
+If $\cF_{\mathrm{feas}}$ is nonempty, then there is a relatively open dense subset $\cG\subseteq\cF_{\mathrm{feas}}$ on which, simultaneously for every $I\subseteq I_0$,
+\begin{equation}\label{eq:affine-rank}
+  \dim\sum_{i\in I}(E_i\cap\im\Sigma)
+  = D_r f(I)
+  = \min_{\pi\vdash I}\sum_{J\in\pi}\!\left(\dim\sum_{i\in J}E_i-r\right)_+.
+\end{equation}
+In particular, $\cG$ meets every nonempty relatively open subset of $\cF_{\mathrm{feas}}$. The exact same statement holds over $\RR$ (with $\dim=\dim_{\RR}$) when $(E_i)_{i\in I_0}$ are subspaces of $\RR^m$ and $\cA=\Sigma_0+\cL\subseteq\Sym_m(\RR)$ is a real affine space whose direction contains every real symmetric matrix supported on each $E_i$.
+\end{theorem}
+
+Notice that Theorem~\ref{thm:affine} imposes no arithmetic assumption on the input subspaces $E_i$ and allows arbitrary fixed affine constraints outside the permitted local squares. Moreover, the extreme ranks $r=0$ and $r=m$ hold without requiring $I_m\in\cA$.
+
+Specializing to sparse matrices whose zero pattern is prescribed by a simple graph $G=(V_G,E_G)$ on $m$ vertices, we say that $\Sigma\in\HH_m$ obeys the \emph{$G$-zero pattern} if $\Sigma_{uv}=0$ for every distinct nonadjacent pair $\{u,v\}\notin E_G$ (edges of $G$ indicate \emph{allowed} entries, which may still vanish). For $S\subseteq V_G$, let $E_S\subseteq\CC^m$ (or $\RR^m$) denote the coordinate subspace supported on $S$, and write $U_S(\Sigma):=E_S\cap\im\Sigma$. Consider the connectivity condition
+\begin{equation}\label{eq:G}
+  G[L]\text{ is connected whenever } L\subseteq V_G \text{ satisfies } |L|>d,
+  \tag{G}
+\end{equation}
+where $d=m-r$ and $G[L]$ is the induced subgraph on $L$. Let $\cX_{\RR}$ (resp.\ $\cX_{\CC}$) be the \emph{general-position locus} of real symmetric (resp.\ complex Hermitian) PSD matrices $\Sigma$ of rank $d$ obeying the $G$-zero pattern whose principal $d\times d$ minors are all strictly positive, and let $\cO_{\RR}\subseteq\cX_{\RR}$ (resp.\ $\cO_{\CC}\subseteq\cX_{\CC}$) be the \emph{general-position good locus} where~\eqref{eq:affine-rank} holds for all $I\subseteq I_0$.
+
+\begin{theorem}[Graph zero patterns, sharp connectivity, and rational general position]\label{thm:graph}
+Let $G$ be a simple graph on $m$ vertices, let $0\le r\le m$ be an integer, set $d=m-r$, and let $(S_i)_{i\in I_0}$ be any finite indexed family of cliques of $G$ (repetitions allowed, not required to cover vertices or edges).
+\begin{enumerate}
+\item[\textup{(a)}] \emph{(Sharp connectivity threshold.)} For $d>0$, the general-position locus $\cX_{\CC}$ is nonempty---equivalently $\cX_{\RR}$ is nonempty, or there exists $C\in\CC^{d\times m}$ of rank $d$ with every $d$ columns linearly independent and Gram matrix $\Sigma=C^*C$ obeying the $G$-zero pattern---if and only if~\eqref{eq:G} holds. For $d=0$, no graph condition is required.
+\item[\textup{(b)}] \emph{(Integral witness and global simultaneous open set.)} Assume~\eqref{eq:G} when $d>0$ (and no condition when $d=0$). Then $\cO_{\RR}$ is nonempty, relatively open, and dense in $\cX_{\RR}$. Moreover, there exists an integral matrix $C\in\ZZ^{d\times m}$ whose every $d$ columns are linearly independent, whose Gram matrix $\Sigma=C^TC\in\cO_{\RR}$ obeys the $G$-zero pattern, and which satisfies simultaneously for every $I\subseteq I_0$ (both over $\RR$ and over $\CC$, with $\dim$ over the indicated ground field)
+\begin{equation}\label{eq:graph-rank}
+  \dim\sum_{i\in I}\bigl(E_{S_i}\cap\im\Sigma\bigr)
+  = \min_{\pi\vdash I}\sum_{J\in\pi}\!\left(\left|\bigcup_{i\in J}S_i\right|-r\right)_+.
+\end{equation}
+\item[\textup{(c)}] \emph{(Gaussian-rational density under~\eqref{eq:G}.)} Assume~\eqref{eq:G} when $d>0$. Then $\cO_{\CC}$ is nonempty, relatively open, and dense in $\cX_{\CC}$, and Gaussian-rational Gram factors $C\in\QQ(\iu)^{d\times m}$ with $C^*C\in\cO_{\CC}$ are dense in the space of all full-row-rank Gram factors of $\cO_{\CC}$ (so matrices $\Sigma\in\cO_{\CC}\cap\QQ(\iu)^{m\times m}$ are dense in $\cO_{\CC}$). By contrast, transversality~\eqref{eq:transversality} without~\eqref{eq:G} does not guarantee a regular Gram-projection seed chart for every vertex ordering, as shown on $K_3\sqcup K_1$ at $r=1$ (Example~\ref{ex:k3k1}).
+\end{enumerate}
+\end{theorem}
+
+The real graph connectivity threshold and corrected order-independence argument in Theorem~\ref{thm:graph}(a) are due to Lov\'asz, Saks, and Schrijver \cite{LovaszSaksSchrijver1989,LovaszSaksSchrijver2000}; in Section~\ref{sec:graph} we give a self-contained polynomial-identity adaptation of the corrected argument, combine it with a fixed-seed pullback and Schur-tangent argument to obtain simultaneous global rank maximality and integral witnesses, and give a separate complex self-seed argument for Gaussian-rational density.
+
+Our third theorem gathers the combinatorial and realizability properties of the truncation operator $D_r$, its multihypergraph star specialization, and a sharp limit on subspace realizability for abstract polymatroids. Recall that a function $f:2^{I_0}\to\ZZ_{\ge 0}$ is an \emph{integer polymatroid} if $f(\varnothing)=0$, $f(A)\le f(B)$ whenever $A\subseteq B$ (monotonicity), and $f(A)+f(B)\ge f(A\cup B)+f(A\cap B)$ for all $A,B\subseteq I_0$ (submodularity).
+
+\begin{theorem}[Iterated Dilworth truncation, hypergraph stars, and the Fano obstruction]\label{thm:dilworth}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] \emph{(Polymatroid preservation.)} For every integer polymatroid $f:2^{I_0}\to\ZZ_{\ge 0}$ and every integer $r\ge 0$, the function $D_r f$ defined in~\eqref{eq:Dr-def} is an integer polymatroid.
+\item[\textup{(b)}] \emph{(Iteration identity.)} For every integer polymatroid $f$ and every integer $r\ge 0$, $D_1(D_r f)=D_{r+1}f$; inductively, $D_r f=D_1^r f$ (with $D_0 f=f$).
+\item[\textup{(c)}] \emph{(Multihypergraph stars.)} Let $\mathcal{H}=(V,E)$ be a finite multihypergraph on $|V|\ge 2$ vertices with $m=|E|$ nonempty edge copies (multiplicities retained). Let $G$ be the graph on $E$ joining intersecting copies, and let $S_v=\{e\in E:v\in e\}$ for $v\in V$. For $\pi\vdash V$, let $t_e(\pi)$ be the number of blocks of $\pi$ meeting $e$, set $c(\pi)=\sum_{e\in E}(t_e(\pi)-1)$, and let $\lambda=\min_{|\pi|=2}c(\pi)$ be the edge-connectivity. Then for every integer $0\le r\le\lambda$, condition~\eqref{eq:G} holds whenever $r<m$, and the integral witness of Theorem~\ref{thm:graph}\textup{(b)} yields total local check rank
+\begin{equation}\label{eq:hypergraph}
+\begin{aligned}
+  h := \dim\sum_{v\in V} U_{S_v}(\Sigma)
+  &= \min_{\pi\vdash V}\sum_{J\in\pi}\!\left(\left|\bigcup_{v\in J}S_v\right|-r\right) \\
+  &= m-r-\max_{\pi\vdash V}\bigl[(|\pi|-1)r-c(\pi)\bigr],
+\end{aligned}
+\end{equation}
+where the maximum includes the one-block partition $\{V\}$.
+\item[\textup{(d)}] \emph{(Fano obstruction.)} Not every truncated integer polymatroid admits a real subspace realization. On $I_0=\FF_2^3\setminus\{0\}$, the function $f(J)=(1+\rank_{\FF_2}(J))\mathbf{1}_{J\neq\varnothing}$ is an integer polymatroid with $D_1 f=\rank_{\FF_2}$, which cannot be written as $J\mapsto\dim\sum_{i\in J}E_i$ for any subspaces $(E_i)_{i\in I_0}$ over $\RR$ (or over any field of characteristic different from $2$).
+\end{enumerate}
+\end{theorem}
+
+Finally, the general-position sparse PSD witnesses constructed in Theorem~\ref{thm:graph} act as dual certificates for unique PSD matrix completion on their exposed faces, independent of graph chordality. For $\Sigma\in\HH_m^+$ with kernel frame $B\in\CC^{m\times r}$, the associated \emph{exposed face} of $\HH_m^+$ is
+\[
+  \cF(\Sigma) := \{X\in\HH_m^+ : \tr(\Sigma X)=0\}
+  = \{BHB^* : H\in\HH_r^+\}.
+\]
+
+\begin{theorem}[Unique PSD completion on exposed faces]\label{thm:completion}
+Let $G$ be a simple graph on $m$ vertices, let $0\le r<m$ be an integer, set $d=m-r>0$, and assume~\eqref{eq:G}. Let $\Sigma\in\cX_{\CC}$ be any general-position sparse PSD matrix of rank $d$ with the $G$-zero pattern and kernel frame $B\in\CC^{m\times r}$. For every $H\in\HH_r^+$, let $X=BHB^*\in\cF(\Sigma)$. If $X'\in\HH_m^+$ is any positive semidefinite matrix agreeing with $X$ on the diagonal and on every edge of $G$, then $X'=X$. In particular, the coordinate projection $\Pi_G:\cF(\Sigma)\to\RR^m\times\CC^{E_G}$ onto diagonal and graph-edge entries is injective.
+
+At the boundary rank $r=m$ (where $d=0$, $\Sigma=0$, and $\cF(0)=\HH_m^+$), universal uniqueness of PSD completion from diagonal and $G$-edge entries holds if and only if $G$ is the complete graph $K_m$.
+\end{theorem}
+
+\paragraph{Organization.}
+Section~\ref{sec:affine} proves Theorem~\ref{thm:affine} and its real symmetric counterpart via local pivot frames, Schur-complement tangent lifting, the Hermitian relation identity, and minimal dependent block merging, and describes an explicit non-real affine slice witness. Section~\ref{sec:graph} proves Theorem~\ref{thm:graph}, including a self-contained polynomial-identity adaptation of the corrected Lov\'asz--Saks--Schrijver order-independence argument, global simultaneous rank maximality by fixed-seed pullback, Gaussian-rational density under~\eqref{eq:G}, and the $K_3\sqcup K_1$ analysis. Section~\ref{sec:dilworth} proves Theorem~\ref{thm:dilworth} (polymatroid preservation, $D_1D_r=D_{r+1}$, multihypergraph stars, and the Fano obstruction). Section~\ref{sec:completion} proves Theorem~\ref{thm:completion}, exhibits an explicit nonchordal complex $C_4$ witness, and compares the result with Grone--Johnson--S\'a--Wolkowicz \cite{GroneJohnsonSaWolkowicz1984} and Laurent--Varvitsiotis \cite{LaurentVarvitsiotis2014}. Section~\ref{sec:verify} summarizes the standalone exact rational and Gaussian-rational verification script \texttt{verify\_paperB.py}.
+
+% ============================================================================
+\section{Proof of the affine Hermitian rank theorem}\label{sec:affine}
+% ============================================================================
+
+Fix integers $0\le r\le m$ (with $d=m-r$), a finite indexed family $(E_i)_{i\in I_0}$ of complex subspaces of $\CC^m$, and an affine space $\cA=\Sigma_0+\cL\subseteq\HH_m$ whose direction space $\cL$ contains every Hermitian operator supported on each $E_i$. For $\Sigma\in\cF_{\mathrm{feas}}$ with full-column-rank kernel frame $B\in\CC^{m\times r}$, we have $\im\Sigma=(\ker\Sigma)^\perp=\ker B^*$ because $\Sigma$ is Hermitian. Write
+\[
+  U_i(\Sigma) := E_i\cap\im\Sigma = E_i\cap\ker B^* = \ker(B^*|_{E_i}) \qquad (i\in I_0),
+\]
+and write $E(J):=\sum_{i\in J}E_i$, $f(J):=\dim E(J)$, and $L_J(\Sigma):=\sum_{i\in J}U_i(\Sigma)$ for $J\subseteq I_0$. Notice that $\rank(B^*|_{E_i})=\rank(P_{E_i}B)$: if $Q_i\in\CC^{m\times d_i}$ is an orthonormal frame for $E_i$, then $B^*|_{E_i}$ is represented in this basis by $B^*Q_i$, whose adjoint $Q_i^*B$ has the same rank as $P_{E_i}B=Q_iQ_i^*B$.
+
+\begin{lemma}[Universal upper bound, extreme ranks, and reduction to large subspaces]\label{lem:upper-extreme}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] At every $\Sigma\in\cF_{\mathrm{feas}}$ and for every $I\subseteq I_0$,
+\begin{equation}\label{eq:upper-bound}
+  \dim\sum_{i\in I}U_i(\Sigma) \le D_r f(I).
+\end{equation}
+\item[\textup{(b)}] If $r=0$ or $r=m$, then equality holds in~\eqref{eq:affine-rank} at every $\Sigma\in\cF_{\mathrm{feas}}$ (without assuming $I_m\in\cA$).
+\item[\textup{(c)}] Let $I_{\ge}:=\{i\in I_0:\dim E_i\ge r\}$. For every $\Sigma\in\cF_{\mathrm{feas}}$ and every $I\subseteq I_0$,
+\[
+  \sum_{i\in I}U_i(\Sigma)=\sum_{i\in I\cap I_{\ge}}U_i(\Sigma)
+  \qquad\text{and}\qquad
+  D_r f(I)=D_r f(I\cap I_{\ge}).
+\]
+In particular, if $I_{\ge}=\varnothing$, both sides of~\eqref{eq:affine-rank} vanish identically on $\cF_{\mathrm{feas}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\Sigma\in\cF_{\mathrm{feas}}$ with kernel frame $B$, and let $J\subseteq I$ be nonempty. If every $i\in J$ satisfies $\dim E_i<r$, then by~\eqref{eq:transversality} each $B^*|_{E_i}$ is injective, so $U_i(\Sigma)=\{0\}$ for all $i\in J$ and $\dim L_J(\Sigma)=0\le (f(J)-r)_+$. Otherwise some $i_0\in J$ satisfies $\dim E_{i_0}\ge r$. Since $E_{i_0}\subseteq E(J)$, we have $r=\rank(B^*|_{E_{i_0}})\le\rank(B^*|_{E(J)})\le r$, so $\rank(B^*|_{E(J)})=r$. Because $L_J(\Sigma)\subseteq E(J)\cap\ker B^*=\ker(B^*|_{E(J)})$, rank--nullity yields
+\[
+  \dim L_J(\Sigma)\le \dim\ker(B^*|_{E(J)}) = \dim E(J) - r = f(J)-r = (f(J)-r)_+.
+\]
+Summing over the blocks $J\in\pi$ of any partition $\pi\vdash I$ gives $\dim L_I(\Sigma)\le\sum_{J\in\pi}\dim L_J(\Sigma)\le\sum_{J\in\pi}(f(J)-r)_+$, and minimizing over $\pi\vdash I$ proves~\eqref{eq:upper-bound}.
+
+(b) Keep any feasible matrix $\Sigma\in\cF_{\mathrm{feas}}$. If $r=0$, then $\rank\Sigma=m$, so $\im\Sigma=\CC^m$ and $U_i(\Sigma)=E_i$; hence $\dim L_I(\Sigma)=f(I)$. By subadditivity of subspace dimension, $\sum_{J\in\pi}f(J)\ge f(I)$ for every $\pi\vdash I$, so $D_0 f(I)=f(I)$ (attained by the one-block partition when $I\neq\varnothing$, and $0=0$ when $I=\varnothing$). If $r=m$, then $\rank\Sigma=0$, so $\Sigma=0$, $\im\Sigma=\{0\}$, and $f(J)\le m=r$ for all $J\subseteq I_0$, whence both sides of~\eqref{eq:affine-rank} are $0$.
+
+(c) For every $i\in I_0\setminus I_{\ge}$, $\dim E_i<r$ implies $U_i(\Sigma)=\{0\}$, establishing the first equality. For the second, any partition $\pi'\vdash(I\cap I_{\ge})$ extends to a partition of $I$ by adding each $i\in I\setminus I_{\ge}$ as a singleton block of cost $(f(\{i\})-r)_+=0$, giving $D_r f(I)\le D_r f(I\cap I_{\ge})$. Conversely, restricting any partition $\pi\vdash I$ to $I\cap I_{\ge}$ and discarding empty intersections replaces each block $J$ by $J\cap I_{\ge}\subseteq J$, which cannot increase $(f(J)-r)_+$ by monotonicity of $f$; hence $D_r f(I\cap I_{\ge})\le D_r f(I)$.
+\end{proof}
+
+Henceforth in this section we assume $0<r<m$, $\cF_{\mathrm{feas}}\neq\varnothing$, and $I_{\ge}\neq\varnothing$. Fix an orthonormal frame $Q_i\in\CC^{m\times d_i}$ for each $E_i$ ($i\in I_0$), where $d_i=\dim E_i$.
+
+\begin{lemma}[Common local pivot neighborhood and locally constant ranks]\label{lem:local-chart}
+Let $\mathcal{U}\subseteq\cF_{\mathrm{feas}}$ be any nonempty relatively open subset (in the Euclidean subspace topology inherited from $\cA\subseteq\HH_m$). Then there exists a nonempty relatively open subset $\mathcal{W}\subseteq\mathcal{U}$ carrying:
+\begin{enumerate}
+\item[\textup{(i)}] a smooth full-column-rank kernel frame $B:\mathcal{W}\to\CC^{m\times r}$ with $\Sigma B(\Sigma)=0$;
+\item[\textup{(ii)}] for each $i\in I_{\ge}$, a smooth basis matrix $N_i:\mathcal{W}\to\CC^{m\times q_i}$ of $U_i(\Sigma)$ (where $q_i=d_i-r$, with zero columns if $q_i=0$);
+\item[\textup{(iii)}] constant rank $\rank N_I(\Sigma)=\dim\sum_{i\in I}U_i(\Sigma)$ across $\mathcal{W}$ for every subfamily $I\subseteq I_{\ge}$, where $N_I(\Sigma):=[N_i(\Sigma)]_{i\in I}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Pick a point $\Sigma_1\in\mathcal{U}$. Since $\Sigma_1\succeq 0$ has rank $d=m-r$, we may factor $\Sigma_1=C_1^*C_1$ with $C_1\in\CC^{d\times m}$ of rank $d$ and choose a $d$-element column index set $Q\subseteq\{1,\dots,m\}$ such that $(C_1)_{:,Q}$ is invertible, so the principal $d\times d$ submatrix $\Sigma_1[Q,Q]=(C_1)_{:,Q}^*(C_1)_{:,Q}$ is positive definite. Let $P=\{1,\dots,m\}\setminus Q$ ($|P|=r$). Ordering coordinates as $(P,Q)$, write each $\Sigma\in\cA$ in block form
+\begin{equation}\label{eq:schur-block}
+  \Sigma = \begin{pmatrix} H & X \\ X^* & Z \end{pmatrix},
+  \qquad Z=\Sigma[Q,Q],\qquad X=\Sigma[P,Q],\qquad H=\Sigma[P,P].
+\end{equation}
+Consider the relatively open neighborhood $\mathcal{V}_0:=\{\Sigma\in\mathcal{U}:Z\succ 0\}$ of $\Sigma_1$ in $\mathcal{U}$. For every $\Sigma\in\mathcal{V}_0$, block congruence by $\bigl(\begin{smallmatrix} I_r & -XZ^{-1} \\ 0 & I_d \end{smallmatrix}\bigr)$ yields $\diag(H-XZ^{-1}X^*,Z)$; since $\rank\Sigma=d=\rank Z$, the Schur complement $H-XZ^{-1}X^*$ vanishes, i.e., $H=XZ^{-1}X^*$, and the smooth matrix function
+\begin{equation}\label{eq:kernel-frame}
+  B(\Sigma) := \begin{pmatrix} I_r \\ -Z^{-1}X^* \end{pmatrix} \in \CC^{m\times r}
+\end{equation}
+(written in the $(P,Q)$ coordinate ordering) satisfies $\Sigma B(\Sigma)=0$ and $\rank B(\Sigma)=r$.
+
+At $\Sigma_1$, condition~\eqref{eq:transversality} gives $\rank(B(\Sigma_1)^*Q_i)=r$ for every $i\in I_{\ge}$. Choose for each $i\in I_{\ge}$ an $r$-element column subset $R_i\subseteq\{1,\dots,d_i\}$ such that the $r\times r$ submatrix $M_i(\Sigma_1):=(B(\Sigma_1)^*Q_i)_{:,R_i}$ is nonsingular. First shrink $\mathcal{V}_0$ to the nonempty relatively open neighborhood
+\[
+  \mathcal{V} := \bigl\{\Sigma\in\mathcal{V}_0 : \det M_i(\Sigma)\neq 0 \text{ for all } i\in I_{\ge}\bigr\} \subseteq \mathcal{U}.
+\]
+On $\mathcal{V}$, write $R_i^c=\{1,\dots,d_i\}\setminus R_i$ ($|R_i^c|=q_i$). A vector $a=Q_i u\in E_i$ lies in $U_i(\Sigma)=E_i\cap\ker B(\Sigma)^*$ if and only if
+\[
+  M_i(\Sigma) u_{R_i} + (B(\Sigma)^*Q_i)_{:,R_i^c} u_{R_i^c} = 0,
+  \quad\text{i.e.,}\quad
+  u_{R_i} = -M_i(\Sigma)^{-1}(B(\Sigma)^*Q_i)_{:,R_i^c} u_{R_i^c}.
+\]
+Evaluating $Q_i u$ as $u_{R_i^c}$ ranges over the standard basis of $\CC^{q_i}$ defines a smooth basis matrix $N_i:\mathcal{V}\to\CC^{m\times q_i}$ for $U_i(\Sigma)$ (with zero columns if $q_i=0$).
+
+Finally, enumerate the finitely many subfamilies $I_1,\dots,I_M$ of $I_{\ge}$. Put $\mathcal{W}_0:=\mathcal{V}$. Inductively for $s=1,\dots,M$, set $k_s:=\max_{\Sigma\in\mathcal{W}_{s-1}}\rank N_{I_s}(\Sigma)$ and
+\[
+  \mathcal{W}_s := \{\Sigma\in\mathcal{W}_{s-1} : \rank N_{I_s}(\Sigma)=k_s\}.
+\]
+Because $\rank N_{I_s}(\Sigma)\le k_s$ on $\mathcal{W}_{s-1}$ and $\rank N_{I_s}(\Sigma)\ge k_s$ is the union of the open nonvanishing loci of all $k_s\times k_s$ minors of $N_{I_s}(\Sigma)$ (using determinant $1$ when $k_s=0$), each $\mathcal{W}_s$ is a nonempty relatively open subset of $\mathcal{W}_{s-1}$. Setting $\mathcal{W}:=\mathcal{W}_M\subseteq\mathcal{U}$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Schur-complement tangent lifting]\label{lem:schur-tangent}
+Let $\mathcal{W}\subseteq\cF_{\mathrm{feas}}$ be as in Lemma~\ref{lem:local-chart}, and fix $\Sigma_*\in\mathcal{W}$ with kernel frame $B_*=B(\Sigma_*)$. A matrix $D\in\cL$ is the velocity $\dot\Sigma(0)$ of a smooth curve $\Sigma:(-\varepsilon,\varepsilon)\to\mathcal{W}$ with $\Sigma(0)=\Sigma_*$ if and only if $B_*^* D B_* = 0$.
+\end{lemma}
+
+\begin{proof}
+For necessity, suppose $\Sigma(t)\in\mathcal{W}$ is smooth with $\Sigma(0)=\Sigma_*$ and $\dot\Sigma(0)=D$. Then $B(t):=B(\Sigma(t))$ is smooth with $\Sigma(t)B(t)=0$. Differentiating at $t=0$ yields $DB_*+\Sigma_*\dot B(0)=0$; multiplying on the left by $B_*^*$ gives $B_*^*DB_*=0$ because $B_*^*\Sigma_*=(\Sigma_*B_*)^*=0$.
+
+For sufficiency, suppose $D\in\cL$ satisfies $B_*^*DB_*=0$. Fix an index $i_0\in I_{\ge}$ (which exists since $I_{\ge}\neq\varnothing$). By~\eqref{eq:transversality}, $\rank(B_*^*|_{E_{i_0}})=r$, so we may choose an $r$-dimensional subspace $P'\subseteq E_{i_0}$ on which $B_*^*|_{P'}:P'\to\CC^r$ is invertible. We claim that $(P')^\perp\cap\ker\Sigma_*=\{0\}$. Indeed, if $v\in (P')^\perp\cap\ker\Sigma_*$, then $v=B_*w$ for some $w\in\CC^r$, and for every $u\in P'$ we have $0=u^*v=(B_*^*u)^*w$; surjectivity of $B_*^*|_{P'}$ forces $w=0$, hence $v=0$. Because $\Sigma_*\succeq 0$, its restriction to $(P')^\perp$ is therefore strictly positive definite.
+
+Choose an orthonormal basis of $\CC^m$ adapted to the orthogonal decomposition $\CC^m=P'\oplus (P')^\perp$, and let
+\[
+  \widetilde{\Sigma}_* = \begin{pmatrix} \widetilde{H} & \widetilde{X} \\ \widetilde{X}^* & \widetilde{Z} \end{pmatrix},
+  \qquad
+  \widetilde{D} = \begin{pmatrix} D_{11} & D_{12} \\ D_{12}^* & D_{22} \end{pmatrix}
+\]
+be the matrices of $\Sigma_*$ and $D$ in this basis, so $\widetilde{Z}\succ 0$ is $d\times d$. By rank $d$, $\widetilde{H}=\widetilde{X}\widetilde{Z}^{-1}\widetilde{X}^*$, and
+\[
+  \widetilde{B}_* := \begin{pmatrix} I_r \\ -\widetilde{L} \end{pmatrix},
+  \qquad
+  \widetilde{L} := \widetilde{Z}^{-1}\widetilde{X}^*,
+\]
+is a kernel frame for $\widetilde{\Sigma}_*$. Since $\widetilde{B}_*$ and the coordinate representation of $B_*$ span the same kernel, they differ by an invertible $r\times r$ right factor $G$, so $\widetilde{B}_*^*\widetilde{D}\widetilde{B}_*=G^*(B_*^*DB_*)G=0$.
+
+For real $t$, define
+\[
+  \widetilde{Z}(t) := \widetilde{Z}+tD_{22}, \qquad
+  \widetilde{X}(t) := \widetilde{X}+tD_{12}, \qquad
+  \widetilde{H}(t) := \widetilde{X}(t)\widetilde{Z}(t)^{-1}\widetilde{X}(t)^*,
+\]
+and let $\Sigma(t)\in\HH_m$ be the Hermitian operator with matrix $\widetilde{\Sigma}(t)=\bigl(\begin{smallmatrix} \widetilde{H}(t) & \widetilde{X}(t) \\ \widetilde{X}(t)^* & \widetilde{Z}(t) \end{smallmatrix}\bigr)$ in the $P'\oplus(P')^\perp$ basis. For $|t|$ small enough that $\widetilde{Z}(t)\succ 0$ (for instance, $|t|\|D_{22}\|_{\mathrm{op}}<\lambda_{\min}(\widetilde{Z})$), the factorization
+\[
+  \widetilde{\Sigma}(t)
+  = \begin{pmatrix} \widetilde{X}(t)\widetilde{Z}(t)^{-1} \\ I_d \end{pmatrix}
+    \widetilde{Z}(t)
+    \begin{pmatrix} \widetilde{X}(t)\widetilde{Z}(t)^{-1} \\ I_d \end{pmatrix}^*
+\]
+shows that $\Sigma(t)\succeq 0$ and $\rank\Sigma(t)=d$. Moreover, $\Sigma(t)-(\Sigma_*+tD)$ has matrix $\diag(\widetilde{H}(t)-\widetilde{H}-tD_{11},0)$ in the $P'\oplus(P')^\perp$ basis, so it is a Hermitian operator supported on $P'\subseteq E_{i_0}$ and therefore lies in $\cL$. Since $\Sigma_*\in\cA$ and $D\in\cL$, we have $\Sigma(t)\in\cA$. Differentiating $\widetilde{Z}(t)\widetilde{Z}(t)^{-1}=I_d$ at $t=0$ gives $\frac{d}{dt}\widetilde{Z}(t)^{-1}\big|_{t=0}=-\widetilde{Z}^{-1}D_{22}\widetilde{Z}^{-1}$, whence
+\begin{equation}\label{eq:schur-deriv}
+  \widetilde{H}'(0)
+  = D_{12}\widetilde{L} + \widetilde{L}^*D_{12}^* - \widetilde{L}^*D_{22}\widetilde{L}
+  = D_{11} - \widetilde{B}_*^*\widetilde{D}\widetilde{B}_*
+  = D_{11},
+\end{equation}
+so $\dot\Sigma(0)=D$.
+
+It remains to verify that $\Sigma(t)\in\mathcal{W}$ for all sufficiently small $|t|$. By continuity at $t=0$, the principal $d\times d$ submatrix $\Sigma(t)[Q,Q]$ from Lemma~\ref{lem:local-chart} remains positive definite for small $|t|$, so the formula~\eqref{eq:kernel-frame} produces a smooth kernel frame $B(\Sigma(t))$ agreeing with $B_*$ at $t=0$. Consequently, for every $i\in I_0$, the matrix $B(\Sigma(t))^*Q_i$ is continuous in $t$ and has rank $\min(r,d_i)$ at $t=0$ (witnessed by a nonzero minor of that size), so its rank stays $\min(r,d_i)$ for small $|t|$ (including for any discarded subspaces $i\notin I_{\ge}$). Thus $\Sigma(t)\in\cF_{\mathrm{feas}}$ for all sufficiently small $|t|$. Since $\mathcal{W}$ is relatively open in $\cF_{\mathrm{feas}}$ and $\Sigma(0)=\Sigma_*\in\mathcal{W}$, shrinking $\varepsilon>0$ ensures $\Sigma(t)\in\mathcal{W}$ for all $|t|<\varepsilon$.
+\end{proof}
+
+We now derive the key Hermitian relation identity (sesquilinear in the relation and the annihilator) at every point of $\mathcal{W}$.
+
+\begin{proposition}[Hermitian relation identity]\label{prop:herm-relation}
+Let $\mathcal{W}\subseteq\cF_{\mathrm{feas}}$ be as in Lemma~\ref{lem:local-chart} and fix $\Sigma\in\mathcal{W}$ with kernel frame $B=B(\Sigma)$. Let $I\subseteq I_{\ge}$ be any subfamily, let $a_i\in U_i(\Sigma)$ ($i\in I$) satisfy $\sum_{i\in I}a_i=0$, and let $w\in\bigl(\sum_{i\in I}U_i(\Sigma)\bigr)^\perp$. For each $i\in I$, let $P_i\in\HH_m$ be the orthogonal projection onto $E_i$. Then there is a unique vector $z_i\in\CC^r$ such that $P_i w = P_i B z_i$, and
+\begin{equation}\label{eq:herm-rel}
+  W := \sum_{i\in I} a_i z_i^* = 0 \in \CC^{m\times r}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each $i\in I$, the subspace $U_i(\Sigma)=E_i\cap\ker B^*$ equals $\ker((P_iB)^*|_{E_i})$, because for $u\in E_i$ we have $(P_iB)^*u=B^*P_iu=B^*u$. Since $w\perp U_i(\Sigma)$, the vector $P_iw\in E_i$ is orthogonal to $\ker((P_iB)^*|_{E_i})$ and therefore lies in $\im(P_iB)$. Since $i\in I_{\ge}$, $\rank(P_iB)=\rank(B^*|_{E_i})=r$, so $P_iB:\CC^r\to E_i$ is injective and there exists a unique $z_i\in\CC^r$ satisfying $P_iw=P_iBz_i$.
+
+Now let $D\in\cL$ be any Hermitian direction with $B^*DB=0$, and let $\Sigma(t)\in\mathcal{W}$ ($|t|<\varepsilon$) be a smooth curve with $\Sigma(0)=\Sigma$ and $\dot\Sigma(0)=D$ given by Lemma~\ref{lem:schur-tangent}. Write $B(t)=B(\Sigma(t))$ and $N_i(t)=N_i(\Sigma(t))$. By Lemma~\ref{lem:local-chart}(iii), $k:=\rank N_I(t)$ is constant on $(-\varepsilon,\varepsilon)$. Write $a_i=N_i(0)u_i(0)$ with $u_i(0)\in\CC^{q_i}$, concatenating into $u(0)\in\CC^{q_I}$ ($q_I=\sum_{i\in I}q_i$) so that $N_I(0)u(0)=0$. If $k=0$, set $u(t)\equiv u(0)$. If $k>0$, select a nonsingular $k\times k$ submatrix of $N_I(0)$, hold the $q_I-k$ nonpivot coordinates of $u(t)$ fixed at their values in $u(0)$, and solve the $k$ pivot rows of $N_I(t)u(t)=0$ for the $k$ pivot coordinates of $u(t)$ by matrix inversion. Because $\rank N_I(t)=k$ near $t=0$, the $k$ pivot rows span the entire row space of $N_I(t)$, so $N_I(t)u(t)=0$ holds for all $m$ rows. Setting $a_i(t):=N_i(t)u_i(t)$ yields smooth curves $a_i(t)\in U_i(\Sigma(t))=E_i\cap\ker B(t)^*$ with $a_i(0)=a_i$ and $\sum_{i\in I}a_i(t)=0$.
+
+Differentiating $\sum_{i\in I}a_i(t)=0$ at $t=0$ gives $\sum_{i\in I}\dot a_i=0$. Since $a_i(t)\in E_i$ (a fixed subspace), we have $\dot a_i\in E_i$, so $P_i\dot a_i=\dot a_i$. Differentiating $B(t)^*a_i(t)=0$ at $t=0$ gives $B^*\dot a_i=-\dot B^*a_i$. Holding $w$ and $z_i$ fixed, we compute
+\[
+  0 = w^*\sum_{i\in I}\dot a_i
+    = \sum_{i\in I} w^*P_i\dot a_i
+    = \sum_{i\in I} (P_iBz_i)^*\dot a_i
+    = \sum_{i\in I} z_i^*B^*\dot a_i
+    = -\sum_{i\in I} z_i^*\dot B^*a_i.
+\]
+Taking the complex conjugate gives $\tr(W^*\dot B)=\sum_{i\in I}\tr(z_ia_i^*\dot B)=\sum_{i\in I}a_i^*\dot Bz_i=0$, and in particular $\operatorname{Re}\tr(W^*\dot B)=0$.
+
+Since $B^*a_i=0$ for every $i\in I$, we have $B^*W=\sum_{i\in I}(B^*a_i)z_i^*=0$, so every column of $W$ lies in $\ker B^*=\im\Sigma$. Choose $Y\in\CC^{m\times r}$ solving $\Sigma Y=W$. Differentiating $\Sigma(t)B(t)=0$ at $t=0$ yields $\Sigma\dot B=-DB$; using $\Sigma=\Sigma^*$, we obtain
+\[
+  0 = \operatorname{Re}\tr(W^*\dot B)
+    = \operatorname{Re}\tr(Y^*\Sigma\dot B)
+    = -\operatorname{Re}\tr(Y^*DB).
+\]
+Thus the real-linear functional $\varphi:\cL\to\RR$ defined by $\varphi(D)=\operatorname{Re}\tr(Y^*DB)$ vanishes on the kernel of the real-linear map $\Phi:\cL\to\HH_r$ given by $\Phi(D)=B^*DB$. Consequently, $\varphi$ descends to a well-defined real-linear functional $\psi:\im\Phi\to\RR$ satisfying $\psi(\Phi(D))=\varphi(D)$ for all $D\in\cL$. Extend $\psi$ to a real-linear functional on all of $\HH_r$ by setting it to $0$ on $(\im\Phi)^\perp$ with respect to the real Frobenius inner product $\langle H_1,H_2\rangle_{\RR}=\tr(H_1H_2)$ on $\HH_r$. By Riesz representation on $\HH_r$, there exists a Hermitian matrix $T\in\HH_r$ such that $\psi(H)=\tr(TH)=\operatorname{Re}\tr(T^*H)$ for all $H\in\HH_r$. Then for every $D\in\cL$,
+\[
+  \operatorname{Re}\tr\bigl((BT)^*DB\bigr)
+  = \operatorname{Re}\tr(T^*B^*DB)
+  = \psi(\Phi(D))
+  = \operatorname{Re}\tr(Y^*DB).
+\]
+Replacing $Y$ by $\widetilde{Y}:=Y-BT$ preserves $\Sigma\widetilde{Y}=\Sigma Y=W$ (since $\Sigma B=0$) and yields
+\begin{equation}\label{eq:vanish-all-L}
+  \operatorname{Re}\tr(\widetilde{Y}^*DB)=0 \qquad\text{for all } D\in\cL.
+\end{equation}
+
+Fix any $i\in I$. For an arbitrary $M\in\HH_m$, the Hermitian operator $D=P_iMP_i$ is supported on $E_i$, hence belongs to $\cL$. Because $M=M^*$ and $P_i=P_i^*$,
+\[
+  \overline{\tr(P_iB\widetilde{Y}^*P_iM)}
+  = \tr\bigl((P_iB\widetilde{Y}^*P_iM)^*\bigr)
+  = \tr(MP_i\widetilde{Y}B^*P_i)
+  = \tr(P_i\widetilde{Y}B^*P_iM),
+\]
+so~\eqref{eq:vanish-all-L} reads
+\[
+  0 = \operatorname{Re}\tr(\widetilde{Y}^*P_iMP_iB)
+    = \tfrac{1}{2}\tr\!\bigl(P_i(B\widetilde{Y}^*+\widetilde{Y}B^*)P_i\,M\bigr)
+    \qquad\text{for all } M\in\HH_m.
+\]
+Since $P_i(B\widetilde{Y}^*+\widetilde{Y}B^*)P_i\in\HH_m$, choosing $M=P_i(B\widetilde{Y}^*+\widetilde{Y}B^*)P_i$ forces its squared Frobenius norm to vanish, giving
+\[
+  P_i(\widetilde{Y}B^*+B\widetilde{Y}^*)P_i = 0 \qquad (i\in I).
+\]
+Apply this operator to $a_i\in U_i(\Sigma)=E_i\cap\ker B^*$. Using $P_ia_i=a_i$ and $B^*a_i=0$, the first term drops out and leaves $P_iB\widetilde{Y}^*a_i=0$. By injectivity of $P_iB:\CC^r\to E_i$, we deduce $\widetilde{Y}^*a_i=0$ for every $i\in I$.
+
+Finally, let $\Sigma^{1/2}\in\HH_m^+$ be the unique positive semidefinite square root of $\Sigma$. Then
+\[
+  \|\Sigma^{1/2}\widetilde{Y}\|_F^2
+  = \tr(\widetilde{Y}^*\Sigma\widetilde{Y})
+  = \tr(\widetilde{Y}^*W)
+  = \sum_{i\in I}\tr(\widetilde{Y}^*a_iz_i^*)
+  = \sum_{i\in I}z_i^*(\widetilde{Y}^*a_i)
+  = 0.
+\]
+Hence $\Sigma^{1/2}\widetilde{Y}=0$, and therefore $W=\Sigma\widetilde{Y}=\Sigma^{1/2}(\Sigma^{1/2}\widetilde{Y})=0$.
+\end{proof}
+
+\begin{remark}
+Working with the real-linear functional $\operatorname{Re}\tr(Y^*DB)$ on the real vector space $\cL\subseteq\HH_m$ is essential in the proof of Proposition~\ref{prop:herm-relation}: $\cL$ is closed only under real scalars, so treating $D\mapsto\tr(Y^*DB)$ as a complex-linear functional on Hermitian test matrices would be invalid. Notice also that positive semidefiniteness of $\Sigma$ enters crucially in the final step $\|\Sigma^{1/2}\widetilde{Y}\|_F^2=0\Rightarrow\Sigma\widetilde{Y}=0$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:affine}]
+By Lemma~\ref{lem:upper-extreme}, the upper bound~\eqref{eq:upper-bound} holds everywhere on $\cF_{\mathrm{feas}}$, extreme ranks $r\in\{0,m\}$ are immediate, and for $0<r<m$ we may discard $I_0\setminus I_{\ge}$ and assume $I_{\ge}\neq\varnothing$.
+
+Let $\mathcal{U}\subseteq\cF_{\mathrm{feas}}$ be any nonempty relatively open subset, and let $\mathcal{W}\subseteq\mathcal{U}$ be the nonempty relatively open subset provided by Lemma~\ref{lem:local-chart}. Fix $\Sigma\in\mathcal{W}$ with kernel frame $B=B(\Sigma)$, and fix any subfamily $I\subseteq I_{\ge}$. Call a nonempty block $J\subseteq I$ \emph{saturated} if $L_J(\Sigma)=E(J)\cap\ker B^*$. Start with the singleton partition $\pi=\{\{i\}:i\in I\}$, whose blocks are all saturated since $L_{\{i\}}(\Sigma)=U_i(\Sigma)=E_i\cap\ker B^*$.
+
+Suppose the block subspaces $\{L_J(\Sigma):J\in\pi\}$ are not in direct sum. Choose an inclusion-minimal dependent subcollection $\mathcal{D}\subseteq\pi$, meaning that there exist vectors $a_J\in L_J(\Sigma)$ ($J\in\mathcal{D}$), not all zero, such that $\sum_{J\in\mathcal{D}}a_J=0$, while no proper nonempty subcollection of $\mathcal{D}$ supports a nontrivial linear relation. Minimality immediately implies $a_J\neq 0$ for every $J\in\mathcal{D}$ (and $|\mathcal{D}|\ge 2$). Moreover, the complex space of scalar relations among the chosen vectors $\{a_J:J\in\mathcal{D}\}$ is one-dimensional: if $\sum_{J\in\mathcal{D}}\alpha_Ja_J=0$ with $\alpha_J\in\CC$, fix $J_0\in\mathcal{D}$ and subtract $\alpha_{J_0}\sum_{J\in\mathcal{D}}a_J=0$ to obtain $\sum_{J\in\mathcal{D}\setminus\{J_0\}}(\alpha_J-\alpha_{J_0})a_J=0$; by minimality of $\mathcal{D}$ every term vanishes, and since each $a_J\neq 0$, all $\alpha_J$ equal $\alpha_{J_0}$. (This statement concerns the fixed vectors $a_J$, not assuming the block spaces $L_J(\Sigma)$ have a unique relation.)
+
+Set $I':=\bigcup_{J\in\mathcal{D}}J$, so $E(I')=\sum_{J\in\mathcal{D}}E(J)$ and $L_{I'}(\Sigma)=\sum_{J\in\mathcal{D}}L_J(\Sigma)$. Let $w\in L_{I'}(\Sigma)^\perp$. For each $J\in\mathcal{D}$, since $J$ is saturated and $w\perp L_J(\Sigma)=E(J)\cap\ker B^*$, and since $E(J)$ contains $E_i$ for some $i\in J\subseteq I_{\ge}$ (forcing $\rank(B^*|_{E(J)})=r$), the same argument as in Proposition~\ref{prop:herm-relation} supplies a unique vector $z_J\in\CC^r$ such that $P_{E(J)}w=P_{E(J)}Bz_J$, equivalently $w^*u=(Bz_J)^*u$ for all $u\in E(J)$. For every $i\in J$, restricting this identity from $E(J)$ to $E_i\subseteq E(J)$ shows that $P_iw=P_iBz_J$; by uniqueness of $z_i$, we have $z_i=z_J$ for all $i\in J$.
+
+Decompose each $a_J\in L_J(\Sigma)$ as $a_J=\sum_{i\in J}a_i$ with $a_i\in U_i(\Sigma)$. Then $\sum_{i\in I'}a_i=\sum_{J\in\mathcal{D}}a_J=0$ and $w\in L_{I'}(\Sigma)^\perp$. Applying Proposition~\ref{prop:herm-relation} to the subfamily $I'$ gives
+\[
+  0 = \sum_{i\in I'}a_iz_i^*
+    = \sum_{J\in\mathcal{D}}\!\left(\sum_{i\in J}a_i\right)z_J^*
+    = \sum_{J\in\mathcal{D}}a_Jz_J^*.
+\]
+For each column index $\ell\in\{1,\dots,r\}$, the $\ell$-th column of this matrix equation is $\sum_{J\in\mathcal{D}}\overline{(z_J)_\ell}\,a_J=0$. By one-dimensionality of scalar relations among $\{a_J\}$, all conjugates $\overline{(z_J)_\ell}$ coincide across $J\in\mathcal{D}$, so there is a single vector $z\in\CC^r$ with $z_J=z$ for every $J\in\mathcal{D}$. Therefore the linear functionals $u\mapsto w^*u$ and $u\mapsto (Bz)^*u$ agree on every $E(J)$ ($J\in\mathcal{D}$), hence agree on their sum $E(I')=\sum_{J\in\mathcal{D}}E(J)$. In particular, for every $u\in E(I')\cap\ker B^*$ we have $w^*u=z^*(B^*u)=0$, so $w\in(E(I')\cap\ker B^*)^\perp$. Because $L_{I'}(\Sigma)\subseteq E(I')\cap\ker B^*$ trivially gives the reverse inclusion of orthogonal complements, we conclude $L_{I'}(\Sigma)^\perp=(E(I')\cap\ker B^*)^\perp$ and hence $L_{I'}(\Sigma)=E(I')\cap\ker B^*$: the merged block $I'$ is saturated.
+
+Replace the blocks of $\mathcal{D}$ in $\pi$ by the single block $I'$. Since $|\mathcal{D}|\ge 2$, each merge strictly decreases $|\pi|$, so the process terminates at a partition $\pi_*\vdash I$ of saturated blocks whose subspaces $L_J(\Sigma)$ are in direct sum. Since every $J\in\pi_*$ is nonempty and lies in $I_{\ge}$, we have $\rank(B^*|_{E(J)})=r$ and thus
+\[
+  \dim L_I(\Sigma)
+  = \sum_{J\in\pi_*}\dim L_J(\Sigma)
+  = \sum_{J\in\pi_*}\dim(E(J)\cap\ker B^*)
+  = \sum_{J\in\pi_*}(f(J)-r)_+
+  \ge D_r f(I).
+\]
+Combined with~\eqref{eq:upper-bound}, this proves~\eqref{eq:affine-rank} for every $I\subseteq I_0$ at every $\Sigma\in\mathcal{W}$.
+
+Finally, let $\cG\subseteq\cF_{\mathrm{feas}}$ be the set of all $\Sigma\in\cF_{\mathrm{feas}}$ attaining~\eqref{eq:affine-rank} simultaneously for all $I\subseteq I_0$. We have just shown that $\cG$ intersects every nonempty relatively open $\mathcal{U}\subseteq\cF_{\mathrm{feas}}$, so $\cG$ is dense in $\cF_{\mathrm{feas}}$. To see that $\cG$ is relatively open in $\cF_{\mathrm{feas}}$, pick any $\Sigma_0\in\cG$; constructing the smooth local bases $N_i(\Sigma)$ on a neighborhood $\mathcal{V}(\Sigma_0)\subseteq\cF_{\mathrm{feas}}$ as in Lemma~\ref{lem:local-chart}, the condition $\dim L_I(\Sigma)\ge D_r f(I)$ is witnessed by nonvanishing of at least one $D_r f(I)\times D_r f(I)$ minor of $N_I(\Sigma)$ (using determinant $1$ when $D_r f(I)=0$), which is open. Intersecting over the finitely many $I\subseteq I_{\ge}$ and combining with the universal upper bound~\eqref{eq:upper-bound} shows that $\cG$ contains an open neighborhood of $\Sigma_0$ in $\cF_{\mathrm{feas}}$.
+\end{proof}
+
+\begin{corollary}[Real symmetric affine slices]\label{cor:real-affine}
+Let $(E_i)_{i\in I_0}$ be a finite indexed family of real subspaces of $\RR^m$, let $0\le r\le m$ be an integer, and let $\cA=\Sigma_0+\cL\subseteq\Sym_m(\RR)$ be a real affine space whose direction $\cL$ contains every real symmetric matrix supported on each $E_i$. If $\cA$ contains a real PSD matrix of rank $m-r$ whose kernel frame $B\in\RR^{m\times r}$ satisfies $\rank(B^T|_{E_i})=\min(r,\dim_{\RR}E_i)$ for all $i\in I_0$, then~\eqref{eq:affine-rank} holds simultaneously for all $I\subseteq I_0$ on a relatively open dense subset of this real feasible locus. Moreover, letting $I_{\ge}:=\{i\in I_0:\dim_{\RR}E_i\ge r\}$ and $U_i:=E_i\cap\im\Sigma$, at every feasible point where all relevant ranks are locally constant (as in Lemma~\ref{lem:local-chart}), for every $I\subseteq I_{\ge}$, every $a_i\in U_i$ ($i\in I$) with $\sum_{i\in I}a_i=0$, and every $w\perp\sum_{i\in I}U_i$, the unique solutions $z_i\in\RR^r$ of $P_iBz_i=P_iw$ satisfy $\sum_{i\in I}a_iz_i^T=0$.
+\end{corollary}
+
+\begin{proof}
+Every step of Lemmas~\ref{lem:upper-extreme}--\ref{lem:schur-tangent}, Proposition~\ref{prop:herm-relation}, and the proof of Theorem~\ref{thm:affine} holds verbatim over $\RR$, replacing conjugate transposes by transposes, $\HH_m$ by $\Sym_m(\RR)$, $\HH_r$ by $\Sym_r(\RR)$, and $\operatorname{Re}\tr(A^*B)$ by $\langle A,B\rangle_F=\tr(A^TB)$. In particular, the Schur curve of Lemma~\ref{lem:schur-tangent} stays inside $\cA\subseteq\Sym_m(\RR)$, Riesz representation yields $T\in\Sym_r(\RR)$, and testing on $P_iMP_i$ ($M\in\Sym_m(\RR)$) gives $P_i(\widetilde{Y}B^T+B\widetilde{Y}^T)P_i=0$. When $\cA=\Sym_m(\RR)$ is unrestricted, initial feasibility holds whenever $0\le r\le m$ by choosing a generic $B\in\RR^{m\times r}$ that avoids rank deficiency of $B$ and the finitely many proper determinantal loci where the restricted ranks $\rank(B^T|_{E_i})$ drop below $\min(r,\dim_{\RR}E_i)$, and taking the orthogonal projector $\Sigma=I_m-B(B^TB)^{-1}B^T$ (with $\Sigma=I_m$ when $r=0$).
+\end{proof}
+
+\begin{example}[Non-real affine Hermitian slice witness]\label{ex:affine-witness}
+Let $m=6$, $r=2$, $d=4$, and consider the $4\times 6$ Gaussian-integer Vandermonde matrix $C_{j,k}=z_k^{j-1}$ ($1\le j\le 4$, $1\le k\le 6$) with evaluation nodes $(z_1,\dots,z_6)=(1,-1,2,3,4\iu,5-\iu)$. Its Hermitian Gram matrix $\Sigma=C^*C$ has non-real entries, vanishes at $(1,2)$ (obeying the zero pattern of the initial graph $K_6-\{12\}$), and has all $\binom{6}{4}=15$ principal $4\times 4$ minors positive. Now add column $1$ to column $2$ of $C$ to obtain $C_1$, whose Gram matrix $\Sigma_1=C_1^*C_1$ has fixed nonzero off-diagonal entry $(\Sigma_1)_{12}=4$. For the rotated example take the affine Hermitian slice $\cA=\{H\in\HH_6:H_{12}=4\}$, and rotate the coordinate subspaces indexed by $S_1=\{1,3,4\}$, $S_2=\{1,4,5\}$, $S_3=\{1,3,5\}$, $S_4=\{2,4,6\}$, $S_5=\{2,5,6\}$ by the non-real Gaussian-rational unitary $U\in\QQ(\iu)^{6\times 6}$ acting as $\bigl(\begin{smallmatrix} 3/5 & 4\iu/5 \\ 4\iu/5 & 3/5 \end{smallmatrix}\bigr)$ on coordinates $\{3,4\}$ and the identity elsewhere. Since $U$ fixes $e_1$ and $e_2$ and each $S_i$ omits $1$ or $2$, each rotated $3$-plane $E_i=UE_{S_i}$ is orthogonal to at least one of $e_1,e_2$; every Hermitian perturbation supported on $E_i$ therefore has zero $(1,2)$ entry and lies in the direction space of $\cA$. Exact arithmetic over $\QQ(\iu)$ in \texttt{verify\_paperB.py} verifies that both $(\Sigma,(E_{S_i}))$ and $(\Sigma_1,(UE_{S_i}))$ attain~\eqref{eq:affine-rank} on all $2^5-1=31$ nonempty subfamilies (matching $D_2 f=D_1(D_1 f)$) and satisfy the Hermitian relation identity~\eqref{eq:herm-rel} on complete bases of relations and annihilators for the first three subspaces.
+\end{example}
+
+% ============================================================================
+\section{Graph zero patterns, sharp connectivity, and rational general position}\label{sec:graph}
+% ============================================================================
+
+Let $G=(V_G,E_G)$ be a simple graph on $m$ vertices (identified with $\{1,\dots,m\}$), let $0\le r\le m$ be an integer, set $d=m-r$, and let $(S_i)_{i\in I_0}$ be a finite indexed family of cliques of $G$. Write $\cL_G(\RR)\subseteq\Sym_m(\RR)$ and $\cL_G(\CC)\subseteq\HH_m$ for the spaces of real symmetric and complex Hermitian matrices obeying the $G$-zero pattern. Since each $S_i$ is a clique of $G$, every symmetric (resp.\ Hermitian) matrix supported on $E_{S_i}$ belongs to $\cL_G(\RR)$ (resp.\ $\cL_G(\CC)$).
+
+\subsection{Necessity of \textup{(G)} and complementary minors}\label{subsec:graph-prelim}
+
+We first dispose of the necessity of~\eqref{eq:G}, extreme ranks, and the relation between $\cX_{\RR},\cX_{\CC}$ and the corresponding real or complex feasible locus.
+
+\begin{lemma}[Necessity of~\eqref{eq:G} and complementary minors]\label{lem:graph-prelim}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] If $d>0$ and $\cX_{\CC}\neq\varnothing$, then condition~\eqref{eq:G} holds.
+\item[\textup{(b)}] For any $C\in\CC^{d\times m}$ of rank $d$ with kernel frame $B\in\CC^{m\times r}$ ($CB=0$, $\rank B=r$) and any $r$-element subset $P\subseteq\{1,\dots,m\}$ with complement $Q=P^c$ ($|Q|=d$),
+\begin{equation}\label{eq:comp-minors}
+  B_{P,:} \text{ is invertible} \quad\Longleftrightarrow\quad C_{:,Q} \text{ is invertible}
+  \quad\Longleftrightarrow\quad \det\bigl((C^*C)[Q,Q]\bigr)>0.
+\end{equation}
+In particular, $\cX_{\CC}$ (resp.\ $\cX_{\RR}$) is a relatively open subset of the feasible rank-and-transversality locus $\cF_{\mathrm{feas},\CC}\subseteq\cL_G(\CC)$ (resp.\ $\cF_{\mathrm{feas},\RR}\subseteq\cL_G(\RR)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Suppose $d>0$ and~\eqref{eq:G} fails. Then some $L\subseteq V_G$ with $|L|>d$ decomposes as $L=L_1\sqcup L_2$ with $L_1,L_2$ nonempty and no edges of $G$ between $L_1$ and $L_2$. If $\Sigma=C^*C\in\cX_{\CC}$ with $C\in\CC^{d\times m}$ of rank $d$, then every $d$ columns of $C$ are linearly independent (since $\det\Sigma[Q,Q]=|\det C_{:,Q}|^2>0$). Consequently, the subspaces $W_j:=\spn\{C_{:,v}:v\in L_j\}\subseteq\CC^d$ ($j=1,2$) have dimensions $\min(d,|L_j|)$. Since $|L_1|,|L_2|\ge 1$ and $|L_1|+|L_2|=|L|\ge d+1$, we have $\min(d,|L_1|)+\min(d,|L_2|)\ge d+1>d$. Yet $W_1\perp W_2$ because $\Sigma$ vanishes on $L_1\times L_2$, impossible in $\CC^d$.
+
+(b) Failure of $B_{P,:}$ to be invertible is equivalent to the existence of $0\neq w\in\CC^r$ with $B_{P,:}w=0$, i.e., a nonzero vector $v=Bw\in\ker C$ supported on $Q=P^c$, which is equivalent to linear dependence of the $d$ columns $C_{:,Q}$. Since $(C^*C)[Q,Q]=C_{:,Q}^*C_{:,Q}\succeq 0$, invertibility of $C_{:,Q}$ is equivalent to $\det((C^*C)[Q,Q])>0$.
+
+Now let $\Sigma=C^*C\in\cX_{\CC}$ with kernel frame $B$. By~\eqref{eq:comp-minors}, every $r$ rows of $B$ are linearly independent; hence for every $S\subseteq V_G$, $\rank(B^*|_{E_S})=\rank(B_{S,:})=\min(r,|S|)$. Thus $\cX_{\CC}\subseteq\cF_{\mathrm{feas},\CC}$ (and $\cX_{\RR}\subseteq\cF_{\mathrm{feas},\RR}$), cut out inside $\cF_{\mathrm{feas},\CC}$ (resp.\ $\cF_{\mathrm{feas},\RR}$) by the strict positivity of all $\binom{m}{d}$ principal $d\times d$ minors, which is a relatively open condition.
+\end{proof}
+
+Observe also the extreme cases of Theorem~\ref{thm:graph}:
+\begin{itemize}
+\item When $d=0$ ($r=m$), take $C$ to be the empty $0\times m$ matrix ($\Sigma=0$). Every $U_{S_i}(\Sigma)$ is $\{0\}$, both sides of~\eqref{eq:graph-rank} vanish identically, and no graph condition is required.
+\item When $r=0$ ($d=m$), take $C=I_m$ ($\Sigma=I_m$, which obeys every graph's zero pattern and has $\det C=1$). Then $U_{S_i}(\Sigma)=E_{S_i}$, $\sum_{i\in I}E_{S_i}=E_{\bigcup_{i\in I}S_i}$, and the one-block partition attains~\eqref{eq:graph-rank} for every nonempty $I$ (this covers $m=0$ as well). In fact, every feasible positive definite matrix is good ($\cO_{\RR}=\cX_{\RR}$ and $\cO_{\CC}=\cX_{\CC}$) since its image is the full space. For every invertible Gram factor $C_*\in\CC^{m\times m}$ respecting the $G$-zero pattern, each earlier nonneighbor list in any ordering $\sigma$ has at most $m-1$ columns and is linearly independent. Hence the complex projection recursion~\eqref{eq:lss-rec-complex} below fixes $C_*$, is continuous nearby, and sends Gaussian-rational seeds to Gaussian-rational outputs obeying the $G$-zero pattern; invertibility persists near $C_*$ by continuity of the determinant, giving Gaussian-rational density for $r=0$ as well.
+\end{itemize}
+Henceforth, through the proof of Theorem~\ref{thm:graph}, we assume $0<r<m$ (so $1\le d<m$) and~\eqref{eq:G}.
+
+\subsection{Order-independence of generic orthogonal representations}\label{subsec:lss}
+
+We now give a self-contained polynomial-identity adaptation of the corrected order-independence argument of Lov\'asz, Saks, and Schrijver \cite{LovaszSaksSchrijver1989,LovaszSaksSchrijver2000} for the real existence threshold and rational density of general-position orthogonal representations under~\eqref{eq:G}; the complex self-seed density argument is given separately in Lemma~\ref{lem:self-seed-density}(b). We use only elementary polynomial facts over $\RR$: a nonzero real polynomial cannot vanish on a nonempty open box (by viewing it successively as a univariate polynomial), a finite product of nonzero polynomials is nonzero, and rational points are dense in every nonempty open set.
+
+Under~\eqref{eq:G}, each vertex $v\in V_G$ has at most $d-1$ nonneighbors distinct from $v$: otherwise $v$ together with $d$ of its nonneighbors would form a disconnected induced subgraph of size $d+1>d$. Assign to each vertex $v\in V_G$ an independent real seed vector $x_v\in\RR^d$. Given any ordering $\sigma=(v_1,\dots,v_m)$ of $V_G$ (or of a subset $L\subseteq V_G$), recursively define output vectors $c_v\in\RR^d$ by setting, at step $v$,
+\begin{equation}\label{eq:lss-rec}
+  c_v := \bigl(I_d - N(N^TN)^{-1}N^T\bigr) x_v,
+\end{equation}
+where $N$ is the matrix whose columns are the earlier outputs $c_u$ for nonneighbors $u$ of $v$ (taking $c_v=x_v$ when $N$ is empty). We work on the domain where every Gram determinant $\det(N^TN)$ is nonzero. The recursion~\eqref{eq:lss-rec} is given by rational functions with rational coefficients and enforces $c_u^T c_v=0$ for every nonedge $\{u,v\}$ as soon as both endpoints have been processed.
+
+\begin{remark}[What is and is not order-independent]
+The output map $x\mapsto(c_v)_{v\in V_G}$ as a function of the same seeds can depend on the ordering $\sigma$. For example, on three vertices with one missing edge $\{1,2\}$ and $d=2$, seeds $x_1=(1,0)^T$, $x_2=(1,1)^T$ leave whichever of $1,2$ comes first unchanged and project whichever comes second. What is invariant under reordering is the set of polynomial identities satisfied by the \emph{labelled outputs} $(c_v)_{v\in L}$ on the generic domain.
+\end{remark}
+
+\begin{proposition}[Corrected order-independence and general position]\label{prop:lss}
+Assume $1\le d<m$ and~\eqref{eq:G}. For every subset $L\subseteq V_G$ of size $s=|L|\ge 1$ and every ordering $\sigma$ of $L$:
+\begin{enumerate}
+\item[\textup{(i)}] the rational domain $\Omega_\sigma\subseteq(\RR^d)^s$ on which every Gram determinant in~\eqref{eq:lss-rec} is nonzero is a nonempty Zariski-open subset;
+\item[\textup{(ii)}] the full preimage $\Omega_\sigma^{\mathrm{ind}}\subseteq\Omega_\sigma$ of tuples whose outputs $(c_v^{(\sigma)}(x))_{v\in L}$ have every $\min(s,d)$ columns linearly independent is a nonempty Zariski-open subset of $\Omega_\sigma$;
+\item[\textup{(iii)}] the set of polynomials $F((y_v)_{v\in L})\in\RR[y_v:v\in L]$ that vanish identically upon substituting the labelled outputs $y_v=c_v^{(\sigma)}(x)$ on $\Omega_\sigma$ (equivalently, vanish as rational functions after clearing denominators) is independent of the ordering $\sigma$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We prove (i)--(iii) simultaneously by induction on $s=|L|$.
+
+\emph{Base cases $1\le s\le d$.} Fix any ordering $\sigma$ of $L$. Assigning distinct standard basis vectors of $\RR^d$ as the seeds $(x_v)_{v\in L}$ yields pairwise orthogonal (hence linearly independent) outputs $c_v=x_v$ in every ordering, with every intermediate Gram determinant equal to $1$. Thus $\Omega_\sigma$ is nonempty Zariski-open. The full preimage $\Omega_\sigma^{\mathrm{ind}}\subseteq\Omega_\sigma$ of tuples with all $s=\min(s,d)$ outputs linearly independent is the union of the Zariski-open nonvanishing sets of all $\binom{d}{s}$ minors of size $s\times s$ of $[c_v^{(\sigma)}]_{v\in L}$; in particular, for $s\le d$ this open set contains the nonempty nonvanishing set of the $s\times s$ minor on the first $s$ rows (evaluated at the standard basis seeds $e_1,\dots,e_s$). This proves (i) and (ii) for $s\le d$.
+
+For (iii), observe that any linearly independent $s$-tuple $Y=(y_v)_{v\in L}$ in $\RR^d$ obeying the $G[L]$-zero pattern is fixed when used as its own seed tuple ($x_v=y_v$): inductively, every earlier nonneighbor list $N$ consists of linearly independent columns of $Y$, so $N^TN\succ 0$ and $N^Ty_v=0$, giving $c_v^{(\tau)}(Y)=y_v$ in \emph{every} ordering $\tau$ of $L$. Now suppose $F$ is a polynomial identity for an ordering $\tau$, and let $\sigma$ be any other ordering of $L$. For every $x\in\Omega_\sigma^{\mathrm{ind}}$, the output tuple $Y=c^{(\sigma)}(x)$ is linearly independent and obeys the $G[L]$-zero pattern, hence $Y=c^{(\tau)}(Y)$ with $Y\in\Omega_\tau$, so $F(c^{(\sigma)}(x))=F(c^{(\tau)}(Y))=0$. Because the preimage $\Omega_\sigma^{\mathrm{ind}}$ of independent outputs is a nonempty Zariski-open subset of $(\RR^d)^s$, clearing denominators in $F(c^{(\sigma)}(x))$ yields a polynomial vanishing on a nonempty open set, hence identically zero. Thus $F$ is an identity for $\sigma$ as well.
+
+\emph{Inductive step $s>d$.} Fix an ordering $\sigma$ of $L$ with last vertex $v$, and write $\sigma'$ for the prefix ordering on $L'=L\setminus\{v\}$ ($|L'|=s-1$). By induction, (i)--(iii) hold on $L'$. Because $v$ has at most $d-1$ nonneighbors in $L'$ (by~\eqref{eq:G}), induction part~(ii) ensures that the matrix $N$ of earlier nonneighbor outputs of $v$ has full column rank on a nonempty Zariski-open subset of $\Omega_{\sigma'}$, so $\det(N^TN)$ is nonzero generically. Hence $\Omega_\sigma$ is nonempty Zariski-open, proving (i).
+
+Next, let $F((y_u)_{u\in L})$ be any polynomial in the $s$ labelled outputs. Substitute~\eqref{eq:lss-rec} \emph{only} for the last output $y_v$, and clear its denominator (trivially with $c_v=x_v$ when $N$ is empty) by multiplying by a sufficiently high power $\det(N^TN)^k$ ($k=\deg_{y_v}F$), using $(N^TN)^{-1}=\det(N^TN)^{-1}\adj(N^TN)$:
+\[
+  \det(N^TN)^k F\bigl((y_u)_{u\in L'},\, c_v\bigr)
+  = \widetilde{F}\bigl((y_u)_{u\in L'},\, x_v\bigr).
+\]
+Crucially, both $\det(N^TN)$ and $N\adj(N^TN)N^T$ are invariant under column permutations of $N$: if $P$ is a permutation matrix, then $(NP)^T(NP)=P^T(N^TN)P$ has the same determinant as $N^TN$, and
+\[
+  (NP)\adj\bigl(P^T(N^TN)P\bigr)(NP)^T
+  = NP\bigl(P^T\adj(N^TN)P\bigr)P^TN^T
+  = N\adj(N^TN)N^T.
+\]
+Therefore $\widetilde{F}$ depends on the prefix ordering $\sigma'$ \emph{only} through the labelled outputs $(y_u)_{u\in L'}$ (not on the order in which the columns of $N$ were produced). Expanding $\widetilde{F}$ as a polynomial in the fresh variable vector $x_v$, its coefficients are polynomials in $(y_u)_{u\in L'}$. Since $x_v$ is algebraically independent of the prefix seeds $(x_u)_{u\in L'}$, $F$ is an identity for $\sigma$ if and only if every $x_v$-monomial coefficient of $\widetilde{F}$ is an identity for the prefix ordering $\sigma'$. By the induction hypothesis~(iii) on $L'$, this condition is independent of the prefix ordering $\sigma'$ for the fixed last vertex $v$.
+
+Now suppose $u,v\in L$ are adjacent in $G[L]$, and consider an ordering $\sigma$ ending with $(\dots,u,v)$ and the ordering $\tilde{\sigma}$ obtained by swapping $u$ and $v$. Because $u$ and $v$ are adjacent, neither vertex appears in the nonneighbor matrix $N$ of the other, so on their common nonempty domain $\Omega_\sigma\cap\Omega_{\tilde{\sigma}}$ the labelled outputs of $\sigma$ and $\tilde{\sigma}$ are identical; hence $\sigma$ and $\tilde{\sigma}$ have the exact same polynomial identities. To move from any ordering ending in $v$ to an ordering ending in a neighbor $u$ of $v$, first permute the prefix to place $u$ penultimate (which preserves identities by the preceding paragraph) and then swap $u$ and $v$. Since $|L|=s>d$, condition~\eqref{eq:G} implies that $G[L]$ is connected, so a path in $G[L]$ connects any two vertices of $L$, allowing any vertex to be moved to the last position without changing the set of polynomial identities. This proves (iii) for $L$.
+
+Finally, to prove (ii) for $L$, fix any $d$-element subset $Q\subseteq L$ and any ordering $\sigma$ of $L$. Choose an ordering $\tau$ of $L$ that places the $d$ vertices of $Q$ first. By the base case $s=d$, $\det[c_u^{(\tau)}]_{u\in Q}$ is nonzero on a nonempty Zariski-open subset of the first $d$ seeds, and by (i) the domain $\Omega_\tau$ for all $s$ vertices is a nonempty Zariski-open (hence dense) subset of $(\RR^d)^s$. Thus $\det[y_u]_{u\in Q}$ is not a polynomial identity for $\tau$, and by (iii) it is not a polynomial identity for $\sigma$ either. Multiplying the finitely many nonzero rational functions $\det[c_u^{(\sigma)}]_{u\in Q}$ over all $\binom{s}{d}$ subsets $Q\subseteq L$ cuts out precisely the full preimage $\Omega_\sigma^{\mathrm{ind}}\subseteq\Omega_\sigma$ where every $d=\min(s,d)$ columns are linearly independent, showing it is nonempty Zariski-open. This completes the induction.
+\end{proof}
+
+\begin{lemma}[Self-seed continuity and rational / Gaussian-rational density]\label{lem:self-seed-density}
+Assume $1\le d<m$ and~\eqref{eq:G}. Fix any ordering $\sigma$ of $V_G$.
+\begin{enumerate}
+\item[\textup{(a)}] Let $C_*\in\RR^{d\times m}$ be any general-position factor with $C_*^TC_*\in\cX_{\RR}$. Then the real recursion~\eqref{eq:lss-rec} is smooth on an open neighborhood $W\subseteq\RR^{d\times m}$ of $C_*$, satisfies $c^{(\sigma)}(C_*)=C_*$, and maps $W\cap\QQ^{d\times m}$ into rational factors obeying the exact $G$-zero pattern. In particular, rational factors are dense near $C_*$.
+\item[\textup{(b)}] Let $C_*\in\CC^{d\times m}$ be any general-position factor with $C_*^*C_*\in\cX_{\CC}$. Define the complex Gram-projection recursion
+\begin{equation}\label{eq:lss-rec-complex}
+  c_v := \bigl(I_d - N(N^*N)^{-1}N^*\bigr)x_v \qquad (x_v\in\CC^d).
+\end{equation}
+Then~\eqref{eq:lss-rec-complex} is smooth (real-analytic) on an open neighborhood $W\subseteq\CC^{d\times m}$ of $C_*$, satisfies $c^{(\sigma)}(C_*)=C_*$, and maps $W\cap\QQ(\iu)^{d\times m}$ into Gaussian-rational factors obeying the exact $G$-zero pattern. In particular, Gaussian-rational factors are dense near $C_*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove (b); the proof of (a) is identical over $\RR$ and $\QQ$. At the self-seed tuple $x=C_*$, each vertex $v$ has $k\le d-1$ earlier nonneighbors by~\eqref{eq:G}. Inductively, if the first $j-1$ outputs equal the first $j-1$ columns of $C_*$, then for $v=v_j$ the $k\le d-1$ columns of $N$ are linearly independent (by the general-position assumption on $C_*$), so $N^*N\succ 0$ has $\det(N^*N)>0$. Because $C_*$ obeys the $G$-zero pattern, $N^*(C_*)_{:,v}=0$, so~\eqref{eq:lss-rec-complex} fixes $(C_*)_{:,v}$.
+
+By induction on $j=1,\dots,m$, if the first $j-1$ outputs are continuous (and smooth in the real and imaginary parts of $x$) on a neighborhood of $C_*$, then the next Gram determinant $\det(N^*N)$ is continuous and stays strictly positive on a smaller neighborhood, so $(N^*N)^{-1}=\det(N^*N)^{-1}\adj(N^*N)$ and the $j$-th output $c_{v_j}$ are continuous there. After $m$ steps, all outputs are continuous on a common open neighborhood $W\subseteq\CC^{d\times m}$ of $C_*$ and obey the exact $G$-zero pattern on $W$. For any $x\in W\cap\QQ(\iu)^{d\times m}$, each intermediate $N$ has entries in $\QQ(\iu)$, so $N^*N$ is Hermitian positive definite with entries in $\QQ(\iu)$ and determinant in $\QQ_{>0}$; hence $(N^*N)^{-1}$ and every output $c_v$ have entries in $\QQ(\iu)$. Since $\QQ(\iu)^{d\times m}$ is dense in $\CC^{d\times m}$, choosing seeds in $W\cap\QQ(\iu)^{d\times m}$ converging to $C_*$ yields Gaussian-rational factors converging to $C_*$ with the exact $G$-zero pattern. (No surjectivity of a differential is needed.)
+\end{proof}
+
+\subsection{Global simultaneous open set and proof of Theorem~\ref{thm:graph}}\label{subsec:graph-proof}
+
+Before completing the proof of Theorem~\ref{thm:graph}, we note that without transversality, attainment of the maximum intersection rank can fail to be relatively open on the rank-$d$ PSD locus.
+
+\begin{example}[Non-openness without transversality]\label{ex:nonopen}
+Take $G=K_3$ ($m=3$, $r=1$, $d=2$) and the single clique $S_1=\{1\}$. At $\Sigma=\diag(1,1,0)$, the kernel is $\spn(e_3)$, which violates transversality on $E_{\{1\}}$, and $\dim(E_{\{1\}}\cap\im\Sigma)=1$. Rotating the kernel slightly from $e_3$ to $(\varepsilon,0,1)^T$ ($\varepsilon\neq 0$) keeps $\Sigma$ in the rank-$2$ PSD locus while dropping $\dim(E_{\{1\}}\cap\im\Sigma)$ to $0$. Thus maximizing subspace intersection dimension over the entire rank-$d$ PSD locus need not be an open condition without transversality.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:graph}]
+Part~(a) is immediate from Lemma~\ref{lem:graph-prelim}(a) (necessity), Proposition~\ref{prop:lss} (existence of a real general-position factor $C\in\RR^{d\times m}\subset\CC^{d\times m}$ when $d>0$ and~\eqref{eq:G} holds), and the extreme case $d=0$ handled in Section~\ref{subsec:graph-prelim}.
+
+For parts~(b) and~(c), the extreme cases $d=0$ and $r=0$ (including $d=m$ Gaussian-rational density of invertible sparse factors) were already settled in Section~\ref{subsec:graph-prelim}, so assume $0<r<m$ and~\eqref{eq:G}. By Lemma~\ref{lem:graph-prelim}(b), $\cX_{\RR}\subseteq\cF_{\mathrm{feas},\RR}$ and $\cX_{\CC}\subseteq\cF_{\mathrm{feas},\CC}$ are nonempty relatively open subsets of the respective feasible loci in $\cL_G(\RR)$ and $\cL_G(\CC)$. Applying Theorem~\ref{thm:affine} and Corollary~\ref{cor:real-affine} directly to these nonempty open subsets already proves that $\cO_{\RR}=\cG_{\RR}\cap\cX_{\RR}$ is nonempty, relatively open, and dense in $\cX_{\RR}$, and $\cO_{\CC}=\cG_{\CC}\cap\cX_{\CC}$ is nonempty, relatively open, and dense in $\cX_{\CC}$.
+
+Let us also exhibit the global rational chart and fixed-seed pullback on $\cX_{\RR}$, which simultaneously constructs a single nonzero seed polynomial witnessing all global rank maxima on $\cX_{\RR}$ and produces rational (hence integral) witnesses directly. Discard all stars $S_i$ with $|S_i|<r$ (by Lemma~\ref{lem:upper-extreme}(c)). If no stars of size $\ge r$ remain, then both sides of~\eqref{eq:graph-rank} vanish identically on $\cX_{\RR}$ and Proposition~\ref{prop:lss} (with rational seeds in $\Omega_\sigma^{\mathrm{ind}}$) already gives a rational factor $C$.
+
+Otherwise, fix a retained star $S_{i_0}$ ($|S_{i_0}|\ge r$), choose an $r$-element subset $P\subseteq S_{i_0}$, and set $Q=P^c$ ($|Q|=d$). Because \emph{every} principal $d\times d$ minor is positive across all of $\cX_{\RR}$, the block factorization~\eqref{eq:schur-block}--\eqref{eq:kernel-frame} defines a \emph{global} smooth rational kernel frame
+\begin{equation}\label{eq:global-schur}
+  \Sigma = \begin{pmatrix} H & X \\ X^T & Z \end{pmatrix}, \qquad
+  Z\succ 0,\qquad H=XZ^{-1}X^T,\qquad B(\Sigma)=\begin{pmatrix} I_r \\ -Z^{-1}X^T \end{pmatrix}
+\end{equation}
+across all of $\cX_{\RR}$. (Moreover, since $P\subseteq S_{i_0}$ lies inside a clique of $G$, all symmetric entries in the $P\times P$ block are allowed, so the allowed entries of $X$ and $Z$ provide global smooth coordinates on $\cX_{\RR}$ without any regularity assumption on a larger singular variety.) For each retained star $S_i$ ($|S_i|\ge r$), pick an $r$-subset $P_i\subseteq S_i$; by~\eqref{eq:comp-minors}, $B(\Sigma)_{P_i,:}$ is invertible everywhere on $\cX_{\RR}$, so solving
+\[
+  a_{P_i} = -(B(\Sigma)_{P_i,:}^T)^{-1} B(\Sigma)_{S_i\setminus P_i,:}^T a_{S_i\setminus P_i}
+\]
+as $a_{S_i\setminus P_i}$ runs over the standard basis of $\RR^{|S_i|-r}$ (and setting coordinates outside $S_i$ to $0$) yields a global smooth rational basis matrix $N_i(\Sigma)$ for $U_{S_i}(\Sigma)$ across all of $\cX_{\RR}$.
+
+Now fix one vertex ordering $\sigma$ of $V_G$ from Proposition~\ref{prop:lss}, and let $\Psi:\Omega_\sigma^{\mathrm{ind}}\to\cX_{\RR}$ be the rational map $x\mapsto c^{(\sigma)}(x)^Tc^{(\sigma)}(x)$. Every $\Sigma\in\cX_{\RR}$ admits a full-row-rank real Gram factor $C\in\RR^{d\times m}$ (by spectral diagonalization and taking positive square roots of the $d$ positive eigenvalues), and by Lemma~\ref{lem:self-seed-density}(a), $C$ is fixed by $c^{(\sigma)}$ when used as its own seed, so $\Psi$ is surjective onto $\cX_{\RR}$. For each subfamily $I\subseteq I_{\ge}$, let $k_I:=\max_{\Sigma\in\cX_{\RR}}\rank N_I(\Sigma)$ (which equals $D_r f(I)$ by Corollary~\ref{cor:real-affine}) and choose one $k_I\times k_I$ minor $m_I(\Sigma)$ of $N_I(\Sigma)$ that is nonzero at some point of $\cX_{\RR}$ (using $1$ if $k_I=0$). By surjectivity of $\Psi$, each pullback $m_I\circ\Psi$ is a rational function on seed space with a nonzero numerator. Multiplying all these finitely many numerators together with all denominators and the domain and $d$-minor polynomials of Proposition~\ref{prop:lss} yields a single nonzero real polynomial whose nonvanishing locus in $\RR^{d\times m}$ is open and dense (in particular, dense near every self-seed tuple and containing rational seeds). Any rational seed $x\in\QQ^{d\times m}$ where this polynomial is nonzero outputs a rational factor $C=c^{(\sigma)}(x)\in\QQ^{d\times m}$ with $C^TC\in\cO_{\RR}$; clearing denominators by multiplying $C$ by a common positive integer yields an integral matrix $C\in\ZZ^{d\times m}$ satisfying all assertions of part~(b). Since extending scalars from $\RR$ to $\CC$ preserves matrix ranks,~\eqref{eq:graph-rank} holds identically over $\RR$ and over $\CC$ for this same integral witness.
+
+Finally, for part~(c), let $C_*\in\CC^{d\times m}$ be any full-row-rank Gram factor with $\Sigma_*=C_*^*C_*\in\cO_{\CC}$. By Lemma~\ref{lem:self-seed-density}(b), the complex recursion~\eqref{eq:lss-rec-complex} is continuous on a neighborhood $W$ of $C_*$, fixes $C_*$, and sends $W\cap\QQ(\iu)^{d\times m}$ into Gaussian-rational factors obeying the exact $G$-zero pattern. Because $\cO_{\CC}$ is relatively open in $\cX_{\CC}$ and $\cX_{\CC}$ is cut out among rank-$\le d$ $G$-sparse PSD matrices by strict positivity of all $\binom{m}{d}$ principal $d\times d$ minors, shrinking $W$ ensures that $c^{(\sigma)}(x)^*c^{(\sigma)}(x)\in\cO_{\CC}$ for all $x\in W$. Choosing $x\in W\cap\QQ(\iu)^{d\times m}$ arbitrarily close to $C_*$ proves density of Gaussian-rational factors in the Gram-factor space of $\cO_{\CC}$.
+\end{proof}
+
+\subsection{Transversality without \textup{(G)}: the \texorpdfstring{$K_3\sqcup K_1$}{K3 disjoint union K1} illustration}\label{subsec:k3k1}
+
+The proof of Gaussian-rational density in Theorem~\ref{thm:graph}(c) relies on~\eqref{eq:G} and general position so that every intermediate nonneighbor Gram matrix $N^*N$ is invertible at the self-seed. Transversality~\eqref{eq:transversality} alone does not guarantee a regular Gram-projection seed chart for every ordering.
+
+\begin{example}[$K_3\sqcup K_1$ at $r=1$]\label{ex:k3k1}
+Let $G=K_3\sqcup K_1$ on $m=4$ vertices $\{1,2,3,4\}$ (triangle on $\{1,2,3\}$, isolated vertex $4$), with $r=1$, $d=3$, and sole star $S_1=\{1,2,3\}$. Condition~\eqref{eq:G} fails because $G$ itself has $4>3$ vertices and is disconnected. Consider the factor
+\[
+  C = \begin{pmatrix} 1 & 0 & 1 & 0 \\ 0 & 1 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix} \in \CC^{3\times 4},
+\]
+whose columns are $e_1,e_2,e_1+e_2,e_3$. Then $\rank C=3$, $\Sigma=C^*C$ obeys the $G$-zero pattern (row and column $4$ vanish off the diagonal), and the kernel frame $B=(1,1,-1,0)^T$ satisfies transversality $\rank(B^*|_{E_{S_1}})=1$ with $\dim(E_{S_1}\cap\im\Sigma)=2=(3-1)_+$. Yet in any ordering that places the isolated vertex $4$ last, its three earlier nonneighbors form $N=[e_1,e_2,e_1+e_2]$, whose Gram matrix $N^*N$ has rank $2<3$ and is therefore singular; the recursion~\eqref{eq:lss-rec-complex} breaks down at this self-seed.
+
+Interestingly, Gaussian-rational factors \emph{are} still dense in the factor space above this particular feasible locus $\cF_{\mathrm{feas}}$, by placing the isolated vertex first: if $C=[c_1,c_2,c_3,c_4]\in\CC^{3\times 4}$ has rank $3$, $c_4\perp c_1,c_2,c_3$, and $C^*C\in\cF_{\mathrm{feas}}$, then necessarily $c_4\neq 0$ (otherwise $e_4$ spans $\ker C$ and $B^*|_{E_{S_1}}=0$, contradicting transversality). Hence $c_1,c_2,c_3$ span the $2$-plane $c_4^\perp$. For any seed tuple $\tilde{C}=[\tilde{c}_1,\tilde{c}_2,\tilde{c}_3,\tilde{c}_4]\in\CC^{3\times 4}$ with $\tilde{c}_4\neq 0$, setting
+\[
+  \hat{c}_j := \tilde{c}_j - \frac{\tilde{c}_4^*\tilde{c}_j}{\tilde{c}_4^*\tilde{c}_4}\,\tilde{c}_4 \qquad (j=1,2,3),
+  \qquad \hat{c}_4:=\tilde{c}_4
+\]
+defines on $\{\tilde{c}_4\neq 0\}$ a continuous map into $\CC^{3\times 4}$ fixing $C$, preserving exact orthogonality $\hat{c}_4^*\hat{c}_j=0$, and sending Gaussian-rational seeds to Gaussian-rational factors. The first three projected columns have rank at most $2$ by orthogonality to $\hat{c}_4\neq 0$ and at least $2$ near $C$ by a nonzero $2\times 2$ minor, so the unique kernel line of $\hat{C}$ lies in $E_{S_1}$ and is nonzero, preserving transversality and check dimension $2$. Such Gaussian-rational factors are therefore dense in the factor space above $\cF_{\mathrm{feas}}$. Transversality alone does not guarantee a regular chart for every ordering: the isolate-last chart fails here, while placing the isolate first implements the projection just used.
+\end{example}
+
+% ============================================================================
+\section{Iterated Dilworth truncation, hypergraph stars, and the Fano obstruction}\label{sec:dilworth}
+% ============================================================================
+
+\subsection{Submodularity and the iteration identity}\label{subsec:dilworth-proof}
+
+We now prove parts~(a) and~(b) of Theorem~\ref{thm:dilworth}. Recall that for any integer polymatroid $f:2^{I_0}\to\ZZ_{\ge 0}$ and integer $r\ge 0$, $D_r f(I)=\min_{\pi\vdash I}\sum_{J\in\pi}(f(J)-r)_+$. For classical polymatroid preservation after the nonnegative shift see also \cite[Theorem~2.7]{AntoliniDewarTanigawa2025}; we give the loop handling and iteration argument explicitly.
+
+\begin{proof}[Proof of Theorem~\ref{thm:dilworth}\textup{(a)} and \textup{(b)}]
+\emph{Part~\textup{(a)}.} Clearly $D_r f$ takes values in $\ZZ_{\ge 0}$ and satisfies $D_r f(\varnothing)=0$. Put $I_{\ge}:=\{i\in I_0:f(\{i\})\ge r\}$. Exactly as in Lemma~\ref{lem:upper-extreme}(c), adding elements outside $I_{\ge}$ as singleton blocks costs $0$ and restricting any partition to $I_{\ge}$ cannot increase cost by monotonicity of $f$, so $D_r f(I)=D_r f(I\cap I_{\ge})$ for all $I\subseteq I_0$. Restricting to $I_{\ge}$, we may assume $f(\{i\})\ge r$ for all $i\in I_0$. Then on all nonempty subsets $J\subseteq I_0$, the shifted function $g(J):=f(J)-r$ is nonnegative, monotone, and submodular on intersecting pairs: if $X\cap Y\neq\varnothing$, then
+\[
+  g(X)+g(Y)=f(X)+f(Y)-2r \ge f(X\cup Y)+f(X\cap Y)-2r = g(X\cup Y)+g(X\cap Y).
+\]
+For monotonicity of $D_r f$, if $A\subseteq B$ and $\pi\vdash B$ attains $D_r f(B)$, then restricting every block of $\pi$ to $A$ and discarding empty intersections yields a partition $\pi|_A\vdash A$ whose cost is at most $\sum_{J\in\pi}g(J)=D_r f(B)$ by monotonicity and nonnegativity of $g$.
+
+For submodularity, let $A,B\subseteq I_0$ and choose minimizing partitions $\pi_A\vdash A$ and $\pi_B\vdash B$. Form the multiset $\mathcal{M}$ of nonempty subsets given by the multiset union of $\pi_A$ and $\pi_B$. Its total cost is $\sum_{J\in\mathcal{M}}g(J)=D_r f(A)+D_r f(B)$, and each element $x\in I_0$ has pointwise coverage count
+\[
+  \operatorname{cov}_{\mathcal{M}}(x) := |\{J\in\mathcal{M}:x\in J\}| = \mathbf{1}_A(x)+\mathbf{1}_B(x) = \mathbf{1}_{A\cup B}(x)+\mathbf{1}_{A\cap B}(x) \in \{0,1,2\}
+\]
+(counting multiplicities in $\mathcal{M}$). As long as $\mathcal{M}$ contains two intersecting incomparable sets $X,Y$ (meaning $X\cap Y\neq\varnothing$, $X\not\subseteq Y$, and $Y\not\subseteq X$), replace one copy of $X$ and one copy of $Y$ by $X\cup Y$ and $X\cap Y$. This uncrossing move preserves $\operatorname{cov}_{\mathcal{M}}(x)$ for every $x\in I_0$ (hence preserves $\sum_{J\in\mathcal{M}}|J|$), does not increase $\sum_{J\in\mathcal{M}}g(J)$ by intersecting submodularity of $g$, and strictly increases the quadratic potential $\sum_{J\in\mathcal{M}}|J|^2$ because
+\[
+  |X\cup Y|^2+|X\cap Y|^2-|X|^2-|Y|^2 = 2\,|X\setminus Y|\,|Y\setminus X| > 0.
+\]
+Since $\sum_{J\in\mathcal{M}}|J|^2\le\bigl(\sum_{J\in\mathcal{M}}|J|\bigr)^2$ is bounded above, the process terminates after finitely many steps at a laminar multiset $\mathcal{M}'$ of nonempty subsets of $A\cup B$ (every two sets in $\mathcal{M}'$ are either disjoint or nested) with $\operatorname{cov}_{\mathcal{M}'}=\mathbf{1}_{A\cup B}+\mathbf{1}_{A\cap B}$ and $\sum_{J\in\mathcal{M}'}g(J)\le D_r f(A)+D_r f(B)$.
+
+Let $\pi_1$ consist of \emph{one} copy of each inclusion-maximal set appearing in $\mathcal{M}'$. Because $\mathcal{M}'$ is laminar, distinct maximal sets are pairwise disjoint, and every $x\in A\cup B$ (having coverage at least $1$) belongs to a maximal set; hence $\pi_1$ is a partition of $A\cup B$. Removing one copy of each set in $\pi_1$ from $\mathcal{M}'$ reduces the coverage of every $x\in A\cup B$ by exactly $1$, leaving a residual multiset $\mathcal{M}_2:=\mathcal{M}'\setminus\pi_1$ of nonempty sets whose pointwise coverage count is $\mathbf{1}_{A\cap B}(x)\in\{0,1\}$. Thus the sets in $\mathcal{M}_2$ are pairwise disjoint and partition $A\cap B$. Consequently,
+\[
+  D_r f(A\cup B)+D_r f(A\cap B)
+  \le \sum_{J\in\pi_1}g(J)+\sum_{J\in\mathcal{M}_2}g(J)
+  = \sum_{J\in\mathcal{M}'}g(J)
+  \le D_r f(A)+D_r f(B),
+\]
+proving that $D_r f$ is an integer polymatroid.
+
+\emph{Part~\textup{(b)}.} Fix $I\subseteq I_0$ and an integer $r\ge 0$, and let $I':=\{i\in I:f(\{i\})\ge r+1\}$. On the right-hand side, every $i\in I\setminus I'$ has $f(\{i\})<r+1$, so $D_{r+1}f(I)=D_{r+1}f(I')$. On the left-hand side, every $i\in I\setminus I'$ has $f(\{i\})\le r$, hence $D_r f(\{i\})=(f(\{i\})-r)_+=0$. Since $D_r f$ is an integer polymatroid by part~(a), every $i\in I\setminus I'$ has $D_r f(\{i\})=0$ and is therefore a loop of $D_r f$: for all $K\subseteq I_0$,
+\[
+  D_r f(K) \le D_r f(K\cup\{i\}) \le D_r f(K)+D_r f(\{i\}) = D_r f(K).
+\]
+Consequently, $D_r f(K)=D_r f(K\cap I')$ for every $K\subseteq I$ (as $K\setminus I'\subseteq I\setminus I'$). In particular, $D_1(D_r f)(I)=D_1(D_r f)(I')$.
+
+On $I'$, every nonempty subset $K\subseteq I'$ satisfies $D_r f(K)\ge 1$: for any partition $\tau\vdash K$, every block $B\in\tau$ contains some $i\in I'$, so $f(B)-r\ge f(\{i\})-r\ge 1$ and $\sum_{B\in\tau}(f(B)-r)\ge |\tau|\ge 1$. Expanding $D_1(D_r f)(I')$ as a partition of partitions therefore drops all positive-part truncations:
+\begin{align*}
+  D_1(D_r f)(I')
+  &= \min_{\sigma\vdash I'}\sum_{K\in\sigma}\bigl(D_r f(K)-1\bigr) \\
+  &= \min_{\sigma\vdash I'}\min_{\{\tau_K\vdash K\}_{K\in\sigma}}
+     \left[\sum_{K\in\sigma}\sum_{B\in\tau_K}(f(B)-r) - |\sigma|\right].
+\end{align*}
+For any outer partition $\sigma\vdash I'$ and inner partitions $\tau_K\vdash K$, their union $\pi:=\bigcup_{K\in\sigma}\tau_K$ is a partition of $I'$ refining $\sigma$, so $|\pi|\ge |\sigma|$ and
+\[
+  \sum_{B\in\pi}(f(B)-r) - |\sigma|
+  \ge \sum_{B\in\pi}(f(B)-r) - |\pi|
+  = \sum_{B\in\pi}\bigl(f(B)-(r+1)\bigr).
+\]
+Conversely, for every partition $\pi\vdash I'$, each indicated right-hand cost is a candidate in the double minimum by taking $\sigma=\pi$ and trivial inner partitions $\tau_B=\{B\}$ ($B\in\pi$). Minimizing over $\pi\vdash I'$ yields $D_1(D_r f)(I')=D_{r+1}f(I')$, hence $D_1(D_r f)(I)=D_{r+1}f(I)$. For the induction base $r=0$, subadditivity of $f$ bounds every partition cost below by $f(I)$ and the one-block partition attains it for $I\neq\varnothing$, while for $I=\varnothing$ both sides vanish; thus $D_0 f=f$, and induction on $r$ gives $D_r f=D_1^r f$, completing the proof.
+\end{proof}
+
+\begin{remark}
+For classical polymatroid preservation after the nonnegative shift see also \cite[Theorem~2.7]{AntoliniDewarTanigawa2025}. For real or complex subspace arrangements, the generic codimension-$r$ intersection formula realizing $D_r f=D_1^r f$ is the Lov\'asz truncation theorem \cite{Lovasz1977}, in the formulation of \cite[Theorem~2.10]{AntoliniDewarTanigawa2025} (first removing indices with $\dim E_i<r$, which contribute zero generically and can be split off as free singleton blocks; for an application of truncation to subspace-arrangement ideals see \cite{ConcaTsakiris2022}). Theorem~\ref{thm:affine} shows that the identical truncated rank function is realized simultaneously across all $I\subseteq I_0$ even when the codimension-$r$ subspace $\im\Sigma$ is constrained to any feasible affine Hermitian PSD slice satisfying the local support hypothesis of Theorem~\ref{thm:affine}.
+\end{remark}
+
+\subsection{Multihypergraph star specialization}\label{subsec:hypergraph}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dilworth}\textup{(c)}]
+Let $\mathcal{H}=(V,E)$ be a finite multihypergraph with $|V|\ge 2$ and $m=|E|$ nonempty edge copies, let $G$ be the intersection graph on $E$, and let $S_v=\{e\in E:v\in e\}$ for $v\in V$. Clearly each $S_v$ is a clique of $G$. Fix an integer $0\le r\le\lambda$ and set $d=m-r$.
+
+First suppose $d>0$ and verify~\eqref{eq:G}. Suppose for contradiction that $L\subseteq E$ satisfies $|L|>d$ (so $|E\setminus L|<r$) and $G[L]$ is disconnected. Split $L=L_1\sqcup L_2$ into nonempty subsets with no edges of $G$ between $L_1$ and $L_2$. Then the vertex unions $V_1:=\bigcup_{e\in L_1}e$ and $V_2:=\bigcup_{e\in L_2}e$ are nonempty (as edges are nonempty) and disjoint. The bipartition $\{V_1,V\setminus V_1\}$ of $V$ (which has $V_2\subseteq V\setminus V_1$, so both sides are nonempty) is crossed only by edge copies in $E\setminus L$, giving $\lambda\le c(\{V_1,V\setminus V_1\})\le |E\setminus L|<r$, contradicting $r\le\lambda$. Thus~\eqref{eq:G} holds whenever $d>0$.
+
+Second, for every $v\in V$, every edge copy $e\in E$ that crosses the singleton bipartition $\{\{v\},V\setminus\{v\}\}$ contains $v$ and hence belongs to $S_v$ (and singleton edges $\{v\}$, if any, only enlarge $|S_v|$); therefore $|S_v|\ge c(\{\{v\},V\setminus\{v\}\})\ge\lambda\ge r$. Consequently, for every partition $\pi\vdash V$ and every nonempty block $J\in\pi$, we have $\bigl|\bigcup_{v\in J}S_v\bigr|\ge r$, so the positive-part operators in~\eqref{eq:graph-rank} are redundant.
+
+Third, fix any partition $\pi\vdash V$. An edge copy $e\in E$ belongs to $\bigcup_{v\in J}S_v$ if and only if $J\cap e\neq\varnothing$, so each $e\in E$ is counted in $\sum_{J\in\pi}\bigl|\bigcup_{v\in J}S_v\bigr|$ exactly $t_e(\pi)$ times. Therefore
+\begin{align*}
+  \sum_{J\in\pi}\!\left(\left|\bigcup_{v\in J}S_v\right|-r\right)
+  &= \sum_{e\in E}t_e(\pi) - |\pi|r \\
+  &= \sum_{e\in E}\bigl(t_e(\pi)-1\bigr) + m - |\pi|r
+   = m - r - \bigl[(|\pi|-1)r - c(\pi)\bigr].
+\end{align*}
+Minimizing over $\pi\vdash V$ and applying Theorem~\ref{thm:graph}(b) to the full family $I=V$ yields~\eqref{eq:hypergraph}. Notice that no multiplicity is suppressed and no bound on edge size is assumed; at $r=0$ (including disconnected hypergraphs with $\lambda=0$), $C=I_m$ gives $h=m$, while at $r=m\le\lambda$, every edge copy must equal $V$ (so $c(\pi)=m(|\pi|-1)$ for all $\pi$) and $C$ is empty, giving $h=0$.
+\end{proof}
+
+\subsection{Non-realizability of the lifted Fano truncation}\label{subsec:fano}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dilworth}\textup{(d)}]
+Let $I_0=\FF_2^3\setminus\{0\}$ be the seven nonzero binary triples, and define $f(\varnothing)=0$ and $f(J)=1+\rank_{\FF_2}(J)$ for nonempty $J\subseteq I_0$. Then $f$ is the sum of the rank-$1$ uniform matroid $u_1(J)=\mathbf{1}_{J\neq\varnothing}$ and the linear matroid $\rank_{\FF_2}$, both of which are normalized, monotone, and submodular; hence $f$ is an integer polymatroid. On every nonempty $J\subseteq I_0$, $f(J)-1=\rank_{\FF_2}(J)$ is subadditive, so the one-block partition minimizes~\eqref{eq:Dr-def} at $r=1$ and yields $D_1 f(J)=\rank_{\FF_2}(J)$ for all $J\subseteq I_0$.
+
+Suppose for contradiction that there exist subspaces $(E_x)_{x\in I_0}$ of $\RR^N$ (or $K^N$ over any field $K$ with $\operatorname{char}K\neq 2$) such that $\dim\sum_{x\in J}E_x=\rank_{\FF_2}(J)$ for all $J\subseteq I_0$. Let $e_1,e_2,e_3$ be the standard basis of $\FF_2^3$. Since $\dim E_x=1$ for every $x\in I_0$, each $E_x$ is a line; choose nonzero spanning vectors $a\in E_{e_1}$, $b\in E_{e_2}$, $c\in E_{e_3}$. Because $\rank_{\FF_2}(\{e_1,e_2,e_3\})=3$, the vectors $a,b,c$ are linearly independent.
+
+Now $\rank_{\FF_2}(\{e_1,e_2,e_1+e_2\})=2$ while every pair has rank $2$, so $E_{e_1+e_2}\subset\spn(a,b)$ is distinct from $\spn(a)$ and $\spn(b)$, hence spanned by $\alpha a+\beta b$ with $\alpha,\beta\neq 0$. Rescaling $a$ and $b$ (without changing the lines $E_{e_1},E_{e_2}$), we may take $E_{e_1+e_2}=\spn(a+b)$. Likewise $E_{e_1+e_3}\subset\spn(a,c)$ is spanned by $\gamma a+\delta c$ with $\gamma,\delta\neq 0$; rescaling $c$ (keeping $a,b$ fixed), we may take $E_{e_1+e_3}=\spn(a+c)$.
+
+Next, $E_{e_2+e_3}$ lies in both $\spn(b,c)$ and $\spn(a+b,a+c)$ (since $\{e_1+e_2,e_1+e_3,e_2+e_3\}$ has $\FF_2$-rank $2$). By linear independence of $a,b,c$, we have $\spn(b,c)\cap\spn(a+b,a+c)=\spn(b-c)$, forcing $E_{e_2+e_3}=\spn(b-c)$. Similarly, $E_{e_1+e_2+e_3}$ lies in both $\spn(a+b,c)$ and $\spn(a+c,b)$, whose intersection is $\spn(a+b+c)$, forcing $E_{e_1+e_2+e_3}=\spn(a+b+c)$.
+
+Finally, $\rank_{\FF_2}(\{e_1,e_2+e_3,e_1+e_2+e_3\})=2$ forces $a+b+c\in\spn(a,b-c)$. Writing $a+b+c=\lambda a+\mu(b-c)$ and equating coefficients of the linearly independent vectors $a,b,c$ yields $\mu=1$ and $-\mu=1$, i.e., $2=0$ in $K$, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Unique positive semidefinite completion on exposed faces}\label{sec:completion}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:completion} and illustrate it on a nonchordal complex four-cycle.
+
+\begin{proof}[Proof of Theorem~\ref{thm:completion}]
+Let $0\le r<m$, $d=m-r>0$, assume~\eqref{eq:G}, and let $\Sigma\in\cX_{\CC}$ be a general-position rank-$d$ Hermitian PSD matrix obeying the $G$-zero pattern, with full-column-rank kernel frame $B\in\CC^{m\times r}$. First verify that $\cF(\Sigma)=\{BHB^*:H\in\HH_r^+\}$: any $X=BHB^*$ with $H\in\HH_r^+$ satisfies $X\succeq 0$ and $\tr(\Sigma X)=\tr(B^*\Sigma BH)=0$. Conversely, if $X'\in\HH_m^+$ satisfies $\tr(\Sigma X')=0$, then
+\[
+  \|\Sigma^{1/2}(X')^{1/2}\|_F^2 = \tr\bigl((X')^{1/2}\Sigma(X')^{1/2}\bigr) = \tr(\Sigma X') = 0,
+\]
+so $\Sigma^{1/2}(X')^{1/2}=0$, whence $\Sigma X'=\Sigma^{1/2}(\Sigma^{1/2}(X')^{1/2})(X')^{1/2}=0$. Therefore $\im X'\subseteq\ker\Sigma=\im B$. Factoring $X'=WW^*$ with $W\in\CC^{m\times k}$ gives $\im W=\im X'\subseteq\im B$, so $W=BM$ for a unique $M\in\CC^{r\times k}$, and $X'=BH'B^*$ with $H':=MM^*\in\HH_r^+$ (uniquely determined by $X'$ because $B$ has full column rank $r$).
+
+Now fix $H\in\HH_r^+$, put $X=BHB^*$, and let $X'\in\HH_m^+$ agree with $X$ on the diagonal and on every edge $\{i,j\}\in E_G$. Because $\Sigma_{ij}=0$ whenever $i\neq j$ and $\{i,j\}\notin E_G$, the trace $\tr(\Sigma X')=\sum_{i,j}\Sigma_{ji}X'_{ij}$ depends solely on the diagonal and $G$-edge entries of $X'$. Hence $\tr(\Sigma X')=\tr(\Sigma X)=0$, so by the preceding paragraph $X'=BH'B^*$ for a unique $H'\in\HH_r^+$.
+
+If $r=0$, then $B$ has zero columns and $X'=0=X$ immediately. Assume now $0<r<m$. For every vertex $i\in V_G$, let
+\[
+  N_G(i) := \{j\in V_G\setminus\{i\} : \{i,j\}\in E_G\}
+\]
+be the \emph{open neighborhood} of $i$ in $G$. As observed in Section~\ref{subsec:lss}, condition~\eqref{eq:G} implies that $i$ has at most $d-1$ nonneighbors distinct from $i$, so
+\[
+  |N_G(i)| \ge (m-1)-(d-1) = m-d = r.
+\]
+By Lemma~\ref{lem:graph-prelim}(b), every $r$ rows of $B$ are linearly independent; consequently, the rows $\{B_{j,:}:j\in N_G(i)\}$ indexed by the open neighborhood $N_G(i)$ span $\CC^{1\times r}$. For every $j\in N_G(i)$, equality of the edge entry $X'_{ij}=X_{ij}$ gives
+\[
+  \bigl(B_{i,:}(H'-H)\bigr)B_{j,:}^* = 0 \qquad\text{for all } j\in N_G(i).
+\]
+Because the vectors $\{B_{j,:}^*:j\in N_G(i)\}$ span $\CC^r$, this forces $B_{i,:}(H'-H)=0$ for every $i\in V_G$, that is, $B(H'-H)=0$. Since $B$ has full column rank $r$, we conclude $H'=H$ and hence $X'=X$.
+
+Finally, at the boundary rank $r=m$ ($d=0$, $\Sigma=0$, $B=I_m$), the exposed face $\cF(0)$ is the entire PSD cone $\HH_m^+$. If $G=K_m$, all entries are specified and uniqueness is trivial. Conversely, if $G\neq K_m$, pick any distinct nonadjacent pair $\{u,v\}\notin E_G$; then the two distinct PSD matrices
+\[
+  X := (e_u+e_v)(e_u+e_v)^* \in \HH_m^+
+  \qquad\text{and}\qquad
+  X' := e_ue_u^* + e_ve_v^* \in \HH_m^+
+\]
+agree on the diagonal and on every edge of $G$ (differing only at $(u,v)$ and $(v,u)$), so universal uniqueness fails.
+\end{proof}
+
+\begin{remark}\label{rem:open-nbhd}
+Notice the distinct roles of diagonal and edge entries in the proof of Theorem~\ref{thm:completion}: the diagonal entries are needed (alongside the edge entries) to certify $\tr(\Sigma X')=\tr(\Sigma X)=0$ and trap $X'$ inside $\cF(\Sigma)$, whereas the injectivity step $B_{i,:}(H'-H)=0$ uses \emph{only} the off-diagonal edge entries indexed by the open neighborhood $N_G(i)$ (excluding the vertex $i$ itself), where the rows of $B$ indexed by $N_G(i)$ already span $\CC^{1\times r}$ under~\eqref{eq:G}.
+\end{remark}
+
+\begin{example}[Nonchordal complex $C_4$ exposed-face completion]\label{ex:c4-completion}
+Take the nonchordal four-cycle $G=C_4$ on vertices $\{1,2,3,4\}$ with edges $\{12,23,34,41\}$, $r=2$, and $d=2$. Every induced subgraph of size $>2$ is connected, so~\eqref{eq:G} holds. Consider the Gaussian-rational matrices
+\[
+  C = \begin{pmatrix}
+    1 & \tfrac{3}{5} & 0 & \tfrac{4\iu}{5} \\[2pt]
+    0 & \tfrac{4\iu}{5} & 1 & \tfrac{3}{5}
+  \end{pmatrix} \in \QQ(\iu)^{2\times 4},
+  \qquad
+  B = \begin{pmatrix}
+    -\tfrac{3}{5} & -\tfrac{4\iu}{5} \\[2pt]
+    1 & 0 \\[2pt]
+    -\tfrac{4\iu}{5} & -\tfrac{3}{5} \\[2pt]
+    0 & 1
+  \end{pmatrix} \in \QQ(\iu)^{4\times 2}.
+\]
+Direct calculation (verified in \texttt{verify\_paperB.py}) shows $CB=0$, $\Sigma=C^*C$ has non-real entries and exact zeros at both nonedges $\{1,3\}$ and $\{2,4\}$, and all $\binom{4}{2}=6$ pairs of columns of $C$ are linearly independent. At each vertex $i\in\{1,2,3,4\}$, the two rows of $B$ indexed by the open neighborhood $N_{C_4}(i)=\{1+((i-1\pm 1)\bmod 4)\}$ have rank $2$ and span $\CC^{1\times 2}$. Consequently, for every $H\in\HH_2^+$, the partial matrix obtained by keeping only the $4$ diagonal entries and $4$ cycle-edge entries of $X=BHB^*$ determines $X$ uniquely among all matrices in $\HH_4^+$, even though $C_4$ is nonchordal.
+\end{example}
+
+\begin{remark}[Relation to classical PSD completion and stress matrices]\label{rem:completion-lit}
+The theorem of Grone, Johnson, S\'a, and Wolkowicz \cite{GroneJohnsonSaWolkowicz1984} proves that a graph $G$ guarantees the \emph{existence} of a positive definite completion for every locally positive definite partial Hermitian matrix if and only if $G$ is chordal. Theorem~\ref{thm:completion} addresses a complementary question: \emph{uniqueness} of PSD completion on a specified singular exposed face $\cF(\Sigma)$, which holds on arbitrary graphs satisfying~\eqref{eq:G}---including nonchordal graphs such as $C_4$ in Example~\ref{ex:c4-completion}. The real stress-certificate argument is closely related to \cite[Theorem~3.2]{LaurentVarvitsiotis2014}, where a sparse PSD stress matrix and an injectivity condition certify universal completability (unique PSD Gram completion); here the sparse general-position matrix $\Sigma\in\cX_{\CC}$ plays the role of the PSD stress matrix, and its full kernel frame $B$ spans on each open neighborhood $N_G(i)$, enforcing uniqueness throughout the Hermitian exposed face $\cF(\Sigma)$, including for singular $H\in\HH_r^+$.
+\end{remark}
+
+% ============================================================================
+\section{Exact rational and Gaussian-rational verification}\label{sec:verify}
+% ============================================================================
+
+The following finite witnesses, Schur-complement curve checks, subspace-intersection rank tables, open-neighborhood frame certificates, and polymatroid enumerations cited in Sections~\ref{sec:affine}--\ref{sec:completion} are checked by the standalone script \texttt{verify\_paperB.py}. The script depends solely on the Python~3.9 or newer standard library (using exact \texttt{int}, \texttt{fractions.Fraction}, and a self-contained $\QQ(\iu)$ Gaussian-rational class, with zero floating-point operations), refuses execution under \texttt{-O} (disabled assertions), and exits with status~$0$ and terminal line \texttt{PASS} when invoked via
+\begin{center}
+  \texttt{python3 -B verify\_paperB.py}
+\end{center}
+Table~\ref{tab:ranks} lists the $18$ sparse integer Gram hypergraph/graph star instances (across $15$ topologies) certified by \texttt{verify\_paperB.py}. Regarding the scope of modular versus rational checks: for each instance in Table~\ref{tab:ranks}, the script constructs an exact integer factor $C\in\ZZ^{d\times m}$ via exact integer orthogonalization, verifies $\Sigma_{ij}=0$ over $\ZZ$ for every disjoint edge pair, and certifies all $\binom{m}{d}$ complementary $d$-minors (using the empty minor when $d=0$) and the check-rank lower bound $h$ modulo the prime $P=1000003$ (verified prime by trial division through $1000$). Every star complement has at most $d$ columns and is independent modulo $P$ by extension to a certified $d$-minor; using those pivots over $\QQ$ gives local kernel bases with denominators prime to $P$ reducing to the computed ones, so the nonzero stacked minor lifts to $\QQ$. The witness partition in the script bounds the rational rank from above by $h$, proving the exact rational rank equality unconditionally. Because zero residues of relation entries modulo $P$ alone do not lift to $\QQ$, the script additionally runs exact $\QQ$ checks: on \texttt{scout} and $K_4$ ($r=2$) these verify exact independence (relation dimension $0$), while nontrivial exact $\QQ$ bilinear relation identities $\sum_i a_iz_i^T=0$ on complete bases are verified on the general-position Fano instance at $r=2$ (check rank $5$, $2$ basis relations against $2$ basis annihilators) and on a two-triangle pair-star instance with nonconstant kernel frame $b=(2,3,5,7,11,13)$ ($2$ basis relations against $2$ basis annihilators); the Hermitian relation identity~\eqref{eq:herm-rel} is verified directly over $\QQ(\iu)$.
+
+\begin{table}[ht]
+\centering
+\caption{Eighteen sparse integer Gram star-check witnesses certified by \texttt{verify\_paperB.py} ($m$ coordinates, kernel dimension $r$, Gram rank $d=m-r$, check rank $h$, deficit $D=d-h$).}\label{tab:ranks}
+\small
+\begin{tabular}{@{}lrrrrr@{\qquad}lrrrrr@{}}
+\toprule
+Instance & $m$ & $r$ & $d$ & $h$ & $D$ & Instance & $m$ & $r$ & $d$ & $h$ & $D$ \\
+\midrule
+\texttt{scout} & 4 & 2 & 2 & 1 & 1 & \texttt{cyclic 4-uniform} & 8 & 3 & 5 & 5 & 0 \\
+\texttt{K4} & 6 & 2 & 4 & 4 & 0 & \texttt{tight cut} & 11 & 2 & 9 & 8 & 1 \\
+\texttt{K4 at cut} & 6 & 3 & 3 & 0 & 3 & \texttt{K5 tight cut} & 15 & 2 & 13 & 12 & 1 \\
+\texttt{K5} & 10 & 3 & 7 & 5 & 2 & \texttt{full parallel} & 2 & 2 & 0 & 0 & 0 \\
+\texttt{doubled C4} & 8 & 3 & 5 & 4 & 1 & \texttt{path at cut} & 3 & 1 & 2 & 2 & 0 \\
+\texttt{K2,3 helper} & 6 & 2 & 4 & 2 & 2 & \texttt{disconnected} & 2 & 0 & 2 & 2 & 0 \\
+\texttt{Fano} & 7 & 2 & 5 & 5 & 0 & \texttt{routed 12 via 5} & 5 & 2 & 3 & 1 & 2 \\
+\texttt{Fano at cut} & 7 & 3 & 4 & 0 & 4 & \texttt{eight sites} & 17 & 3 & 14 & 13 & 1 \\
+\texttt{cyclic 3-uniform} & 6 & 2 & 4 & 4 & 0 & \texttt{eight sites at cut} & 17 & 4 & 13 & 6 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In detail, \texttt{verify\_paperB.py} executes five independent verification modules:
+\begin{enumerate}
+\item \emph{Sparse integer Gram witnesses and rational relation identities:} all $18$ instances on $15$ topologies in Table~\ref{tab:ranks}, exact $\QQ$ independence on \texttt{scout} and $K_4$ ($r=2$), and nontrivial full-basis exact $\QQ$ verification of $\sum_i a_iz_i^T=0$ on the general-position Fano instance ($r=2$, $(h,n_{\mathrm{rel}})=(5,2)$) and on two disjoint triangles with $b=(2,3,5,7,11,13)$.
+\item \emph{Exact rational Schur-complement tangent curve:} verifies rank $2$, exact PSD Gram factorization and sparsity at four rational parameters, exact derivative $\dot\Sigma(0)=D$ and exact second derivative $H''(0)=2(U-XV)(U-XV)^T=10I_2$ at $t=0$ via rational Lagrange interpolation of the degree-$\le 3$ matrix polynomial $\det(Z(t))\Sigma(t)$, and nonlinearity at $t=1/7$.
+\item \emph{Affine Hermitian slice and open-neighborhood spanning (Example~\ref{ex:affine-witness}):} exact $\QQ(\iu)$ verification of the $6$-vertex Vandermonde graph witness ($K_6-\{12\}$) and the non-real unitary-rotated affine slice $\cA=\{H\in\HH_6:H_{12}=4\}$, matching $D_2 f=D_1(D_1 f)$ on all $31$ nonempty subfamilies in each of the two arrangements, verifying zero-row orthogonality to $e_1$ or $e_2$ on every frame, verifying the exact $\QQ(\iu)$ Hermitian relation identity~\eqref{eq:herm-rel} on the first three subspaces in each arrangement ($1$ relation against $4$ annihilators), and checking open-neighborhood frame spanning at all $6$ vertices for the original graph.
+\item \emph{Edge cases and completion witnesses:} the $K_3\sqcup K_1$ instance of Example~\ref{ex:k3k1} (transversality with singular isolate-last $N^*N$, plus one non-real Gaussian-rational projected perturbation), the nonchordal complex $C_4$ witness of Example~\ref{ex:c4-completion} (open-neighborhood spanning at all $4$ vertices and full rank $4$ of the linear recovery system $B_{i,:}\Delta H\,B_{j,:}^*=0$), non-openness on $K_3$ without transversality (comparing restricted kernel ranks at $\varepsilon=0$ and $\varepsilon=1/100$, Example~\ref{ex:nonopen}), and non-uniqueness at $r=m$ (with explicit PSD factorizations).
+\item \emph{Dilworth truncation and Fano obstruction:} exhaustive check across all $2^7=128$ subsets of $\FF_2^3\setminus\{0\}$ verifying the polymatroid axioms for $f=u_1+\rank_{\FF_2}$, $D_1 f=\rank_{\FF_2}$, $D_1D_1 f=D_2 f$, $D_1D_2 f=D_3 f$, and the exact $\QQ$-linear contradiction $a+b+c\notin\spn_{\QQ}(a,b-c)$ of Section~\ref{subsec:fano}.
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

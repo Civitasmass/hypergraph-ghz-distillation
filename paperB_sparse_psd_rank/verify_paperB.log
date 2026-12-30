@@ -1,0 +1,29 @@
+[1/5] Sparse integer Gram witnesses, complementary minors, partition ranks
+  scout                   m= 4 r=2 d= 2 h= 1 D=1
+  K4                      m= 6 r=2 d= 4 h= 4 D=0
+  K4 at cut               m= 6 r=3 d= 3 h= 0 D=3
+  K5                      m=10 r=3 d= 7 h= 5 D=2
+  doubled C4              m= 8 r=3 d= 5 h= 4 D=1
+  K2,3 helper topology    m= 6 r=2 d= 4 h= 2 D=2
+  Fano                    m= 7 r=2 d= 5 h= 5 D=0
+  Fano at cut             m= 7 r=3 d= 4 h= 0 D=4
+  cyclic 3-uniform        m= 6 r=2 d= 4 h= 4 D=0
+  cyclic 4-uniform        m= 8 r=3 d= 5 h= 5 D=0
+  tight cut               m=11 r=2 d= 9 h= 8 D=1
+  K5 tight cut            m=15 r=2 d=13 h=12 D=1
+  full parallel           m= 2 r=2 d= 0 h= 0 D=0
+  path at cut             m= 3 r=1 d= 2 h= 2 D=0
+  disconnected            m= 2 r=0 d= 2 h= 2 D=0
+  routed 12 via 5         m= 5 r=2 d= 3 h= 1 D=2
+  eight sites             m=17 r=3 d=14 h=13 D=1
+  eight sites at cut      m=17 r=4 d=13 h= 6 D=7
+  Exact Q checks: independence on scout & K4; nontrivial relations on Fano (r=2) and two-triangle bases
+[2/5] Exact rational Schur-complement tangent curve
+  Schur curve: rank 2, PSD & sparsity at 4 t, exact D, exact H''(0)=10 I_2, nonlinear at 1/7
+[3/5] Affine Hermitian slice, 31 subfamilies, D_1 D_1 = D_2, open-nbhd completion
+  Graph witness and non-real affine slice: 31/31 subfamilies, exact Q(i) relations
+[4/5] Edge cases: K3 + K1, complex C4 completion, boundary remarks
+  All edge cases and completion certificates verified
+[5/5] Iterated Dilworth truncation and binary Fano obstruction
+  128/128 subsets: polymatroid axioms, D_1 f = rank_{F_2}, D_1 D_r = D_{r+1} for r=1,2 on this example, Fano contradiction
+PASS
